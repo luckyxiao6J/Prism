@@ -1,0 +1,1 @@
+Place your transparent 3D vinyl PNG here as vinyl.png. The UI uses BASE_URL + assets/vinyl.png, which resolves to /assets/vinyl.png during development and a relative asset path in production. No synthetic record image is supplied.
