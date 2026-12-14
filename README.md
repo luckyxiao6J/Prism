@@ -2,6 +2,12 @@
 
 面向 Windows 的音乐播放器，采用 Electron、React、TypeScript、Zustand 和 Motion。当前版本 **1.0.0**。
 
+## 下载
+
+[下载 Windows x64 安装包](https://github.com/luckyxiao6J/Prism/releases/latest) · [反馈问题](https://github.com/luckyxiao6J/Prism/issues)
+
+在 Release 页的 **Assets** 中选择 `Prism-Setup-1.0.0-x64.exe`。当前安装版需要 D 盘；具体限制请见下方说明与 [更新记录](CHANGELOG.md)。
+
 ## 功能
 
 - 网易云扫码登录、云端歌单、每日推荐与搜索。
