@@ -1,0 +1,18 @@
+/* Caption controls retain their native drag/no-drag behavior over the live scene. */
+:root body .app-titlebar { background:transparent; border:0; box-shadow:none; backdrop-filter:none; }
+.now-playing-dialog .player-spatial-background { top:calc(-1 * var(--titlebar-height)); }
+.camera-login .camera-spotlight { top:0; }
+/* A quiet search capsule, with no heavy perimeter or outer shadow. */
+:root body .search-input-shell.glass-panel {
+  min-height:42px; height:42px; border-radius:999px; padding:0 16px; gap:10px;
+}
+:root body .search-input-shell>svg { width:16px; height:16px; color:rgb(190 205 224 / 66%); stroke-width:1.6; }
+:root body .search-input-shell input { font-size:13px; line-height:1.5; color:#eef1f6; min-width:0; }
+:root body .search-input-shell input::placeholder { color:rgb(185 199 219 / 54%); }
+:root body .search-input-shell:focus-within { outline:1px solid #c1d7ef38; outline-offset:0; }
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+  :root body .search-input-shell input::placeholder { color:#b7c2d0; }
+}
+@media(forced-colors:active) {
+  :root body .app-titlebar { background:Canvas; color:CanvasText; }
+}

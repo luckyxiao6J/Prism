@@ -1,0 +1,26 @@
+/* The slot owns layout motion; its fixed-width content never wraps during collapse. */
+.sidebar-slot { flex:0 0 auto; overflow:hidden; height:100%; }
+.app-shell .sidebar-slot>.sidebar.glass { width:248px; min-width:248px; margin:16px; }
+.sidebar-brand { position:relative; padding-right:28px; }
+.sidebar-toggle { flex:none; width:36px; height:36px; display:grid; place-items:center; border-radius:10px; color:#bebec6; background:transparent; }
+.sidebar-brand>.sidebar-toggle { position:absolute; right:-8px; top:2px; }
+.sidebar-toggle:focus-visible,.daily-song:focus-visible { outline:2px solid #ddd; outline-offset:4px; }
+.sidebar-reopen[hidden] { display:none; }
+.sidebar-reopen { margin-right:10px; }
+.library-content>[data-prism-player-bar] { max-width:none; }
+.daily-heading { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:32px; }
+.daily-heading h2 { font-size:1.5rem; font-weight:600; letter-spacing:-.025em; }
+
+.daily-description { margin-top:8px; font-size:.8125rem; color:#a9a9b2; line-height:1.6; }
+.daily-heading>button { flex:none; }
+.daily-song { width:100%; max-width:none; text-align:left; background:transparent; border-radius:18px; }
+.daily-song .showcase-card-image { overflow:hidden; }
+.daily-song .showcase-artwork { width:100%; height:100%; }
+.daily-song .showcase-card-title { color:#eeeef2; }
+.daily-artist { display:block; font-size:.75rem; color:#a9a9b2; margin-top:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.daily-play { position:absolute; bottom:12px; right:12px; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; color:#fff; background:#171717b0; opacity:0; transform:translateY(5px); transition:opacity .2s ease, transform .2s ease; }
+.daily-song:hover .daily-play,.daily-song:focus-visible .daily-play { opacity:1; transform:translateY(0); }
+.daily-loading { min-height:220px; display:grid; place-items:center; color:#bebec6; font-size:.875rem; }
+@media(hover:none) { .daily-play { opacity:1; transform:none; } }
+@media(prefers-reduced-motion:reduce) { .daily-play { transition:none; } }
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) { .daily-play { background:#303033; } .daily-description,.daily-artist { color:#c8c8d0; } }

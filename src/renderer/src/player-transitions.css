@@ -1,0 +1,34 @@
+.now-playing-surface .night-stage { width:min(1440px,100%); }
+.now-playing-surface .night-album { --cover-size:min(44vh,420px,36vw); top:50%; margin-top:0; contain:none; }
+.now-playing-surface .night-album .now-playing-metadata { margin-top:32px; }
+.now-playing-surface .night-lyrics { left:53%; right:5%; top:5%; bottom:6%; }
+.now-playing-dialog { overflow:visible; }
+.flow-record .now-playing-artwork { overflow:visible; }
+.flow-record .now-playing-artwork img { object-fit:cover; }
+@media(max-height:700px) { .now-playing-surface .night-album { --cover-size:min(39vh,290px,34vw); } .now-playing-surface .night-album .now-playing-metadata { margin-top:24px; } }
+
+/* The measured flight is a 2D wrapper outside the carousel's 3D scene. */
+.now-playing-dialog .player-spatial-surface { overflow:visible; background:transparent; }
+.player-spatial-background { position:absolute; inset:0; z-index:0; background:#0a0a0a; border-radius:22px 22px 0 0; pointer-events:none; }
+.player-spatial-background .now-playing-backdrop { z-index:0; }
+.player-spatial-surface .night-stage,.player-spatial-surface .night-album { overflow:visible; }
+.cover-flight-anchor { position:relative; width:var(--cover-size); height:var(--cover-size); overflow:visible; }
+.cover-flight { position:absolute; inset:0; overflow:visible; will-change:transform,opacity; }
+.flow-visibility { perspective:1000px; transform-style:preserve-3d; }
+.cover-tilt-light { position:absolute; inset:0; border-radius:14px; overflow:hidden; pointer-events:none; }
+.cover-tilt-light>span { position:absolute; inset:-30%; background:radial-gradient(ellipse at 30% 20%,#fff,transparent 65%); will-change:transform; }
+.now-playing-dialog::backdrop { background:transparent; }
+
+/* Keep hit testing separate from the moving visual surface. */
+.cover-hit-target { display:block; position:relative; width:100%; height:100%; padding:0; border:0; background:none; color:inherit; border-radius:14px; perspective:1000px; transform-style:preserve-3d; cursor:pointer; }
+.cover-hit-target .now-playing-artwork { pointer-events:none; }
+.cover-hit-target:focus-visible { outline:2px solid #dedee8; outline-offset:5px; }
+
+.cover-live,.genie-flight { position:absolute; inset:0; }
+.genie-flight { pointer-events:none; z-index:4; transform-style:flat; }
+.genie-band { position:absolute; left:0; top:0; overflow:hidden; will-change:transform; backface-visibility:hidden; }
+.genie-band img { position:absolute; left:0; max-width:none; object-fit:cover; border-radius:14px; }
+.cover-tilt-group { position:absolute; inset:0; transform-style:preserve-3d; pointer-events:none; }
+.cover-hit-target { transform-style:flat; }
+/* Legacy ambient/material rules must not paint the transition root. */
+.now-playing-dialog > .player-spatial-surface { background:transparent!important; }

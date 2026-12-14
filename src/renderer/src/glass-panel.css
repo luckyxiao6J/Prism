@@ -1,0 +1,63 @@
+/* Single material authority. No container opacity or content contrast filters. */
+:root {
+ --glass-player-fill:rgb(12 12 14 / 20%); --glass-player-blur:blur(20px) saturate(1.2);
+ --glass-sidebar-fill:rgb(14 26 39 / 32%); --glass-sidebar-blur:blur(24px) saturate(1.15);
+ --glass-overlay-fill:rgb(15 25 37 / 84%); --glass-overlay-blur:blur(28px) saturate(1.1);
+ --glass-inline-fill:rgb(150 190 224 / 6%); --glass-inline-blur:blur(12px);
+ --glass-edge:rgb(213 233 252 / 9%); --glass-overlay-edge:rgb(213 233 252 / 12%);
+ --glass-highlight:inset 0 1px 0 rgb(235 246 255 / 9%);
+ --glass-player-shadow:var(--glass-highlight),0 8px 24px #0002;
+ --glass-sidebar-shadow:var(--glass-highlight),0 8px 28px #0002;
+ --glass-overlay-shadow:var(--glass-highlight),0 14px 36px #0004;
+}
+.glass-panel {
+ --glass-panel-background:var(--glass-overlay-fill); --glass-panel-filter:var(--glass-overlay-blur);
+ --glass-panel-border:var(--glass-overlay-edge); --glass-panel-shadow:var(--glass-overlay-shadow);
+ background:var(--glass-panel-background)!important; filter:none!important;
+ backdrop-filter:var(--glass-panel-filter)!important; -webkit-backdrop-filter:var(--glass-panel-filter)!important;
+ border:1px solid var(--glass-panel-border)!important; box-shadow:var(--glass-panel-shadow)!important;
+}
+.sidebar.glass-panel {
+ --glass-panel-background:var(--glass-sidebar-fill); --glass-panel-filter:var(--glass-sidebar-blur);
+ --glass-panel-border:var(--glass-edge); --glass-panel-shadow:var(--glass-sidebar-shadow);
+}
+[data-prism-player-bar][data-variant=floating] {
+ --glass-panel-background:var(--glass-player-fill); --glass-panel-filter:var(--glass-player-blur);
+ --glass-panel-border:var(--glass-edge); --glass-panel-shadow:var(--glass-player-shadow);
+}
+.player-queue-drawer.glass-panel {
+ --glass-panel-background:var(--glass-player-fill); --glass-panel-filter:var(--glass-player-blur);
+ --glass-panel-border:var(--glass-edge); --glass-panel-shadow:var(--glass-player-shadow);
+}
+.player-queue-drawer .queue-track-copy { text-shadow:0 1px 3px #0008; }
+.glass-panel:is(.search-input-shell,.reconnect-button,.library-back,.qr-refresh,.sidebar-toggle) {
+ --glass-panel-background:var(--glass-inline-fill); --glass-panel-filter:var(--glass-inline-blur);
+ --glass-panel-border:var(--glass-edge); --glass-panel-shadow:var(--glass-highlight);
+}
+.glass-panel .glass-panel:is(.library-back,.qr-refresh,.sidebar-toggle) { --glass-panel-filter:none; }
+:root body .now-playing-controls [data-prism-player-bar][data-layout] {
+ --glass-panel-background:transparent; --glass-panel-filter:none; --glass-panel-border:transparent; --glass-panel-shadow:none;
+ background:transparent!important; border:0!important; box-shadow:none!important; border-radius:0;
+ backdrop-filter:none!important; -webkit-backdrop-filter:none!important;
+}
+:root body .lyrics-layout .now-playing-controls :is(.player-tools,.lyrics-font-controls) {
+ background:var(--glass-inline-fill); border:1px solid var(--glass-edge); box-shadow:var(--glass-highlight);
+ backdrop-filter:var(--glass-inline-blur); -webkit-backdrop-filter:var(--glass-inline-blur);
+}
+/* Account cards sit inside the sidebar's one blur plane. */
+.sidebar .wallet-card-surface { background:linear-gradient(128deg,rgb(var(--wallet-tint) / .13),transparent 75%),rgb(14 24 36 / 44%); border-color:var(--glass-edge); box-shadow:var(--glass-highlight),0 4px 10px #0002; }
+.sidebar .wallet-card-highlight { border-color:#e1efff30; }
+.glass-panel:focus-visible { outline:1px solid #dcecffb3; outline-offset:2px; }
+.search-input-shell.glass-panel:focus-within { outline:1px solid #dcecff73; outline-offset:0; }
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+ :root {
+  --glass-player-fill:#202124; --glass-sidebar-fill:#182a3b; --glass-overlay-fill:#142334; --glass-inline-fill:#23394e;
+  --glass-player-blur:none; --glass-sidebar-blur:none; --glass-overlay-blur:none; --glass-inline-blur:none;
+  --glass-edge:#d5e9fc66; --glass-overlay-edge:#d5e9fc66;
+ }
+ .sidebar .wallet-card-surface { background:#22364a; }
+}
+@media(forced-colors:active) {
+ .glass-panel { background:Canvas!important; color:CanvasText!important; border-color:CanvasText!important; box-shadow:none!important; backdrop-filter:none!important; -webkit-backdrop-filter:none!important; }
+ :root body .now-playing-controls [data-prism-player-bar][data-layout] { background:transparent!important; }
+}

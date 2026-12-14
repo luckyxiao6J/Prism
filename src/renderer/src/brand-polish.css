@@ -1,0 +1,24 @@
+/* A single material and geometry for every platform mark. */
+.platform-badge { display:inline-grid; place-items:center; box-sizing:border-box; width:16px; min-width:16px; max-width:16px; height:16px; flex:none; border-radius:0; border:0; background:transparent; box-shadow:none; font-size:8px; font-weight:400; line-height:1; color:#ffffffcc; vertical-align:middle; }
+.platform-badge-netease { color:#dba2aa; }.platform-badge-qq { color:#adcfbd; }.platform-badge-kugou { color:#a8c1dc; }.platform-badge-spotify { color:#9bc7ab; }.platform-badge-apple { color:#cdb4c0; }
+.sidebar-playlist>.platform-badge { flex:0 0 16px; width:16px; min-width:16px; max-width:16px; height:16px; }
+.prism-splash { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; background:#0a0a0a; pointer-events:none; will-change:opacity,transform; }
+.prism-splash img { filter:drop-shadow(0 0 18px #9bb5e51a); }
+/* Keep the account footer visible while playlists own their scrolling. */
+.app-shell .sidebar.glass { overflow:hidden; }
+.sidebar .sidebar-brand,.sidebar>p,.sidebar>nav { flex-shrink:0; }
+.sidebar .user-playlists { flex:1; min-height:40px; overflow-y:auto; scrollbar-width:none; }
+.sidebar .user-playlists::-webkit-scrollbar { display:none; }
+.sidebar .account-panel { margin-top:auto; flex-shrink:0; padding:12px 8px 6px; }
+.sidebar-connection-status { flex-shrink:0; padding-top:10px; margin-top:0; }
+@media(max-height:740px) { .sidebar .sidebar-brand { margin-bottom:20px; }.sidebar .nav-item { padding:8px 12px; min-height:36px; }.sidebar .user-playlists { margin-top:16px; padding-top:10px; } }
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) { .platform-badge { background:transparent; color:#d4d4db; } }
+
+.account-info>span:not(.membership-badge) { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:14px; }
+
+.search-source-badges .platform-badge { opacity:.6; font-weight:300; }
+
+
+@keyframes shimmer-text { 0%,100% { opacity:.72; } 50% { opacity:1; } }
+.animate-shimmer-text { animation: shimmer-text 3s ease-in-out infinite; }
+@media(prefers-reduced-motion:reduce) { .animate-shimmer-text { animation:none; } }

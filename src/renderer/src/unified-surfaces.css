@@ -1,0 +1,93 @@
+/* Functional glass and borderless music rows. Artwork never reaches the sidebar. */
+.app-shell { background:#101012; }
+.app-shell .sidebar.glass { height:100dvh; }
+.app-shell .library-content { background:#101012; }
+.app-shell .playlist-tracks { background:transparent; border:0; border-radius:0; box-shadow:none; overflow:visible; min-height:0; }
+.app-shell .playlist-tracks .track-list-summary { padding:0 8px 16px; border:0; background:none; color:#aaaab2; }
+.music-track-list { width:100%; min-width:0; background:none; border:0; }
+.music-track-header,.music-track-row { display:flex; align-items:center; gap:16px; width:100%; min-width:0; padding:8px; box-sizing:border-box; border:0; background:transparent; }
+.music-track-header { min-height:36px; color:rgb(255 255 255 / 40%); font-size:11px; }
+.music-track-row { min-height:64px; border-radius:8px; color:#a9a9b3; }
+.music-track-row:focus-within { background:rgb(255 255 255 / 5%); }
+.music-track-row[aria-current=true] { background:rgb(255 255 255 / 4%); }
+.music-track-number { flex:0 0 24px; font-size:11px; text-align:center; font-variant-numeric:tabular-nums; }
+.music-track-title { flex:1 1 50%; min-width:0; }
+.music-track-album { flex:0 1 28%; min-width:0; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.music-track-duration { flex:0 0 42px; text-align:right; font-size:11px; font-variant-numeric:tabular-nums; }
+.app-shell .music-track-play { display:flex; align-items:center; gap:12px; min-width:0; width:100%; min-height:44px; text-align:left; color:#fff; }
+.app-shell .music-track-play>svg { flex-shrink:0; color:#ddd; opacity:0; }
+.music-track-row:hover .music-track-play>svg,.music-track-row:focus-within .music-track-play>svg,.music-track-row[aria-current=true] .music-track-play>svg { opacity:1; }
+.music-track-copy { display:flex; flex-direction:column; min-width:0; gap:4px; }
+.music-track-copy strong { display:block; font-size:13px; font-weight:600; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.music-track-copy small { display:block; font-size:11px; font-weight:400; color:#9898a4; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* Login uses fixed paints: the groove gradient is sparse, static and local. */
+.darkroom-shell { background:radial-gradient(ellipse at 50% 48%,#282335 0%,#161923 38%,#050507 74%,#000 100%); }
+.darkroom-shell .darkroom-light { display:none; }
+.darkroom-shell .device-chassis { background:linear-gradient(to bottom,#2a2a2c,#1a1a1c); border:1px solid #ffffff0b; box-shadow:inset 0 1px 0 rgb(255 255 255 / 15%),0 16px 40px #0005; }
+.darkroom-shell .device-center>svg,.darkroom-shell .device-center>.console-letter { position:relative; z-index:1; }
+.darkroom-shell,.darkroom-stage { overflow-x:clip; }
+@media(max-width:1000px) { .music-track-header,.music-track-row { gap:12px; } .music-track-album { flex-basis:22%; } }
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) { .music-track-header { color:#bdbdc6; } .music-track-copy small { color:#b8b8c0; } }
+@media(forced-colors:active) { .music-track-copy strong,.music-track-copy small,.music-track-header { color:CanvasText; } .music-track-row[aria-current=true] { outline:1px solid Highlight; } }
+
+/* Final neutral library palette: artwork is content, never ambient paint. */
+.app-shell { background:#0a0a0a; }
+.app-shell .library-content { background:#121212; }
+.now-playing-surface { background:#121212!important; }
+.now-playing-backdrop { display:none; }
+.music-track-artwork-control { position:relative; display:block; flex:0 0 40px; width:40px; height:40px; }
+.music-track-artwork { display:grid; place-items:center; width:40px; height:40px; border-radius:6px; overflow:hidden; background:#282828; color:#a0a0a0; }
+.music-track-artwork img { display:block; width:40px; height:40px; object-fit:cover; }
+.music-track-artwork-overlay { position:absolute; inset:0; display:grid; place-items:center; background:#0006; border-radius:6px; opacity:0; transition:opacity .15s; }
+.music-track-row:hover .music-track-artwork-overlay,.music-track-row:focus-within .music-track-artwork-overlay { opacity:1; }
+.music-track-row .music-track-artwork-overlay svg { color:#fff; opacity:1; }
+/* Abstract translucent shell with a raised, shadowed record. Blur never varies on hover. */
+.darkroom-shell .device-chassis { background:rgb(255 255 255 / 3%); border-color:#ffffff0d; box-shadow:inset 0 1px 0 #ffffff26,0 12px 32px #0004; transition:none; }
+@media(prefers-reduced-motion:reduce) { .darkroom-shell .darkroom-device:hover .device-center { animation:none!important; } .music-track-artwork-overlay,.darkroom-shell .device-chassis { transition:none; } }
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) { .darkroom-shell .device-chassis { background:#242424; } }
+
+/* Let the content pane scroll the complete playlist; never compress its height. */
+.app-shell .library-main > .playlist-tracks { flex:0 0 auto; }
+
+.app-shell .playlist-tracks { display:block; }
+
+/* Neutral AM-inspired surfaces; album atmosphere is confined to the player. */
+:root { --surface-base:#1c1c1e; --surface-panel:#242426; }
+.app-shell,.app-shell .library-content { background:#1f1f21; }
+.app-shell .sidebar.glass { z-index:20; }
+.app-shell > .titlebar { z-index:30; background:#202022; }
+[data-prism-player-bar] .playing-center { grid-column:2; grid-row:1; width:100%; }
+[data-prism-player-bar] .playing-song { grid-column:1; grid-row:1; }
+[data-prism-player-bar] .playing-volume { grid-column:3; grid-row:1; min-width:0; gap:8px; }
+[data-prism-player-bar] .playing-song-copy { overflow:hidden; }
+.now-playing-controls .playing-song { display:none; }
+.now-playing-controls .playing-volume input { width:64px; }
+.now-playing-surface { background:#202022!important; }
+.now-playing-backdrop { display:block; z-index:0; }
+.now-playing-backdrop .album-ambient-glow { opacity:.22; z-index:0; inset:0; filter:saturate(.55); }
+.now-playing-backdrop .album-glow-orb { filter:none!important; width:100%; height:110%; }
+.now-playing-blur { background:radial-gradient(ellipse at 50% 45%,transparent,#202022a0); }
+.now-playing-header,.now-playing-stage { position:relative; z-index:1; }
+.now-playing-noise { display:none; }
+/* External transparent asset: /assets/vinyl.png in dev, relative URL in builds. */
+.vinyl-artwork { position:relative; display:grid; place-items:center; width:100%; aspect-ratio:1; color:var(--device-color); }
+.vinyl-image { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:transparent; filter:drop-shadow(0 16px 22px #0008); }
+.vinyl-image[hidden] { display:none; }
+.vinyl-platform-mark { position:relative; z-index:1; display:grid; place-items:center; pointer-events:none; }
+.vinyl-placeholder { position:absolute; bottom:8px; font-size:9px; line-height:16px; color:#9999a4; }
+.vinyl-artwork-large { width:90%; }
+.vinyl-artwork-large .vinyl-platform-mark svg { width:64px; height:64px; }
+.vinyl-artwork-large .console-letter { font-size:64px; }
+.darkroom-shell .darkroom-device:hover .vinyl-image { animation:prism-vinyl-spin 10s linear infinite!important; will-change:transform; }
+@keyframes prism-vinyl-spin { from { transform:rotate(0); } to { transform:rotate(360deg); } }
+@media(max-width:1000px) { .app-shell .playing-volume input { width:40px; } .app-shell .volume-value { display:none; } .app-shell .playing-cover { width:36px; height:36px; } }
+@media(prefers-reduced-motion:reduce) { .darkroom-shell .darkroom-device:hover .vinyl-image { animation:none!important; } }
+
+/* External artwork has transparent padding; normalize visible disc size. */
+.vinyl-image { inset:-17.5%; width:135%; height:135%; }
+.vinyl-platform-mark { width:31%; aspect-ratio:1; border-radius:50%; }
+.vinyl-artwork-large .vinyl-platform-mark svg { width:48px; height:48px; }
+
+.vinyl-image { inset:auto; left:50%; top:50%; width:135%; height:135%; max-width:none; transform:translate(-50%,-50%); }
+.vinyl-platform-mark { width:34%; }
+@keyframes prism-vinyl-spin { from { transform:translate(-50%,-50%) rotate(0); } to { transform:translate(-50%,-50%) rotate(360deg); } }

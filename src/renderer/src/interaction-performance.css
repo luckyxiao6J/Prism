@@ -1,0 +1,65 @@
+/* Prepainted surfaces: entering/leaving hover composites only opacity. Keep
+   focus outlines and selected states in the component styles. */
+:where(.nav-item,.sidebar-playlist,.sidebar-toggle,.daily-refresh,.sidebar-connect-account,
+ .music-track-row,.search-song-row,.catalog-row,.queue-track,.sheet-option,
+ .transport-button,.transport-play,.now-playing-icon,.playing-song-entry,
+ .library-back,.reconnect-button,.showcase-primary,.showcase-secondary,.empty-action,
+ .darkroom-explore,.darkroom-back,.explore-button,.dialog-close,.dialog-done,
+ .new-playlist-button,.search-add,.search-more,.search-bulk-toolbar>button,
+ .source-menu button,.add-playlist-options>button,[data-playlist-menu]>button,
+ .playlist-destination-menu>button,.window-caption-buttons button,.wallet-signout) {
+  position:relative; isolation:isolate;
+}
+:where(.nav-item,.sidebar-playlist,.sidebar-toggle,.daily-refresh,.sidebar-connect-account,
+ .music-track-row,.search-song-row,.catalog-row,.queue-track,.sheet-option,
+ .transport-button,.transport-play,.now-playing-icon,.playing-song-entry,
+ .library-back,.reconnect-button,.showcase-primary,.showcase-secondary,.empty-action,
+ .darkroom-explore,.darkroom-back,.explore-button,.dialog-close,.dialog-done,
+ .new-playlist-button,.search-add,.search-more,.search-bulk-toolbar>button,
+ .source-menu button,.add-playlist-options>button,[data-playlist-menu]>button,
+ .playlist-destination-menu>button,.window-caption-buttons button,.wallet-signout)::after {
+  content:''; position:absolute; inset:0; border-radius:inherit; z-index:-1;
+  background:rgb(255 255 255 / 7%); pointer-events:none; opacity:0;
+  transition:opacity .18s ease;
+}
+:where(.nav-item,.sidebar-playlist,.sidebar-toggle,.daily-refresh,.sidebar-connect-account,
+ .music-track-row,.search-song-row,.catalog-row,.queue-track,.sheet-option,
+ .transport-button,.transport-play,.now-playing-icon,.playing-song-entry,
+ .library-back,.reconnect-button,.showcase-primary,.showcase-secondary,.empty-action,
+ .darkroom-explore,.darkroom-back,.explore-button,.dialog-close,.dialog-done,
+ .new-playlist-button,.search-add,.search-more,.search-bulk-toolbar>button,
+ .source-menu button,.add-playlist-options>button,[data-playlist-menu]>button,
+ .playlist-destination-menu>button,.window-caption-buttons button,.wallet-signout):hover:not(:disabled)::after { opacity:1; }
+.window-caption-buttons button.window-close::after { background:#c42b1c; }
+:where(.music-console,.platform-card,.camera-device-card) { position:relative; }
+:where(.music-console,.platform-card,.camera-device-card)::after {
+  content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  box-shadow:inset 0 1px 0 #ffffff26,0 20px 40px #0006; opacity:0; transition:opacity .2s ease;
+}
+:where(.music-console,.platform-card):hover::after,
+.darkroom-device:hover .camera-device-card::after { opacity:1; }
+/* Promote only moving surfaces, never the ancestors that establish 3D geometry. */
+.cover-tilt-group,.cover-tilt-light>span,.explore-card,.explore-card-light,
+.music-console,.showcase-card,.darkroom-device { will-change:transform; }
+.wallet-card-slot,.wallet-card-surface,.flow-visibility { will-change:transform; }
+.wallet-card-highlight,.wallet-card-lift-shadow,.wallet-platform-name,.animate-shimmer-text { will-change:opacity; }
+/* Every image plane shares one clip. The 3D record and its reflection remain
+   siblings outside that clip, so rounded corners cannot cut the flight/tilt. */
+.now-playing-dialog { --record-radius:24px; }
+.now-playing-dialog .flow-record .now-playing-artwork {
+  position:relative; border:0; border-radius:var(--record-radius); overflow:hidden;
+  transform-style:flat; isolation:isolate; background:#151518;
+}
+.now-playing-dialog .flow-record .now-playing-artwork>img {
+  position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover;
+}
+.now-playing-dialog .flow-dim,.now-playing-dialog .cover-tilt-light { border-radius:inherit; }
+.now-playing-dialog .flow-record .cover-flow-reflection {
+  border-radius:var(--record-radius) var(--record-radius) 0 0;
+}
+@media(prefers-reduced-motion:reduce) {
+  .cover-tilt-group,.cover-tilt-light>span,.explore-card,.explore-card-light,
+  .music-console,.showcase-card,.darkroom-device,.animate-shimmer-text,
+  .wallet-card-slot,.wallet-card-surface,.wallet-card-highlight,.wallet-card-lift-shadow,.wallet-platform-name,.flow-visibility { will-change:auto; }
+  :where(button,.music-track-row,.search-song-row,.catalog-row,.queue-track)::after { transition:none; }
+}

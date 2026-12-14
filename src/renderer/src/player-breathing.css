@@ -1,0 +1,61 @@
+/* Light stays inside the progress-controlled background. The native flight root
+   remains transparent, and no filter is applied to the 3D scene ancestors. */
+.now-playing-dialog .lyrics-heading { justify-content:flex-end; padding-right:0; }
+.now-playing-dialog .lyrics-panel { gap:24px; }
+.now-playing-dialog .lyrics-viewport {
+  padding-right:0; scrollbar-width:none;
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 16%,#000 80%,transparent 100%);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 16%,#000 80%,transparent 100%);
+}
+.now-playing-dialog .lyrics-viewport::-webkit-scrollbar { display:none; }
+/* Wheel, touch, arrow keys and lyric seeking retain their existing handlers. */
+.now-playing-dialog .lyric-scrollbar { display:none; }
+.now-playing-dialog .lyric-line { color:rgb(255 255 255 / 40%); font-weight:600; line-height:1.55; margin-bottom:20px; padding:10px 8px 14px; }
+.now-playing-dialog .lyric-line.lyric-emphasis { color:#fff; font-weight:750; }
+.now-playing-dialog .lyric-translation { color:inherit; }
+.now-playing-dialog .lyric-emphasis .lyric-translation { color:rgb(255 255 255 / 70%); }
+.now-playing-dialog .flow-record .now-playing-artwork,
+.now-playing-dialog .flow-record .now-playing-artwork img,
+.now-playing-dialog .cover-hit-target,
+.now-playing-dialog .cover-tilt-light,
+.now-playing-dialog .cover-flow-reflection img,
+.now-playing-dialog .genie-band img,
+.now-playing-dialog .empty-queue-cover { border-radius:24px; }
+.now-playing-dialog .flow-record .now-playing-artwork::after {
+  content:''; position:absolute; inset:0; z-index:2; border-radius:inherit;
+  box-shadow:inset 0 1px 0 #ffffff52,inset 1px 0 0 #ffffff25,inset 0 0 0 1px #ffffff14;
+  pointer-events:none;
+}
+.now-playing-dialog .flow-record .cover-flow-reflection {
+  mask-image:linear-gradient(to bottom,#0007 0%,#0003 30%,transparent 95%);
+  -webkit-mask-image:linear-gradient(to bottom,#0007 0%,#0003 30%,transparent 95%);
+}
+
+:root body .now-playing-controls [data-prism-player-bar][data-layout] {
+  padding:16px 24px; gap:24px;
+}
+:root body .now-playing-controls [data-prism-player-bar][data-layout] .playing-center { max-width:480px; gap:10px; }
+:root body .now-playing-controls [data-prism-player-bar][data-layout] .transport-controls { gap:14px; }
+:root body .now-playing-controls [data-prism-player-bar][data-layout] .transport-button { width:36px; height:36px; }
+:root body .now-playing-controls [data-prism-player-bar][data-layout] .transport-balance { width:36px; }
+:root body .now-playing-controls [data-prism-player-bar][data-layout] .transport-play {
+  width:52px; height:52px; border:1px solid #ffffff12; background:rgb(255 255 255 / 7%);
+  box-shadow:0 0 24px #d5c5ef12,inset 0 1px 0 #ffffff12;
+}
+:root body .now-playing-controls [data-prism-player-bar][data-layout] .playing-volume { gap:10px; }
+@media(max-height:700px) {
+  .now-playing-dialog .lyrics-panel { gap:16px; }
+  .now-playing-dialog .lyric-line { margin-bottom:12px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .now-playing-dialog .now-playing-backdrop .album-glow-orb { animation:none!important; will-change:auto; }
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+  .now-playing-dialog .now-playing-backdrop { display:none; }
+  .now-playing-dialog .lyric-line { color:#c7c7cc; }
+  .now-playing-dialog .lyric-line.lyric-emphasis { color:#fff; }
+}
+@media(forced-colors:active) {
+  .now-playing-dialog .lyric-line { color:CanvasText; }
+  .now-playing-dialog .lyric-line.lyric-emphasis { color:Highlight; }
+}

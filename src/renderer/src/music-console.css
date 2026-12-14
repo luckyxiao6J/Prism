@@ -1,0 +1,37 @@
+/* Dark anodized chassis. No moving highlights or pointer-driven repaint. */
+.music-console {
+ --console-accent:#b9c0cc; position:relative; display:flex; flex-direction:column; align-items:center;
+ width:100%; min-width:0; padding:16px 20px 20px; text-align:center; color:#f4f4f6;
+ border:1px solid #ffffff09; border-top-color:#ffffff33; border-bottom-color:#0008;
+ border-radius:24px; background:linear-gradient(155deg,#2a2a2ce8,#1a1a1cf5 80%);
+ backdrop-filter:blur(32px); -webkit-backdrop-filter:blur(32px);
+ box-shadow:inset 1px 0 0 #ffffff03,inset 0 1px 0 #ffffff06,inset 0 -3px 0 #0004,0 3px 0 #101012,0 14px 28px #0005;
+ transition:none; will-change:transform; transform-origin:50% 70%;
+}
+.music-console:focus-visible {
+ box-shadow:inset 1px 0 0 #ffffff03,inset 0 1px 0 #ffffff06,inset 0 -3px 0 #0004,0 3px 0 #101012,0 22px 40px #0008;
+}
+.console-topline { display:flex; align-items:center; justify-content:space-between; width:100%; font-size:9px; line-height:16px; letter-spacing:.12em; color:#929297; }
+.console-fastener { width:4px; height:4px; border-radius:50%; background:#111114; box-shadow:0 1px 0 #ffffff12,inset 0 1px 1px #0008; }
+.console-platter { position:relative; display:grid; place-items:center; width:min(112px,100%); aspect-ratio:1; margin:20px 0 24px; border-radius:50%; background:linear-gradient(145deg,#141416,#202023); box-shadow:inset 0 3px 8px #0008,inset 0 -1px 1px #ffffff18,0 1px 0 #ffffff04; }
+.console-platter-ring { position:absolute; inset:8px; border-radius:50%; border:1px solid #ffffff05; box-shadow:inset 0 1px 2px #0004; }
+.console-mark { position:relative; display:grid; place-items:center; color:var(--console-accent); opacity:.72; filter:drop-shadow(0 0 5px color-mix(in srgb,var(--console-accent) 20%,transparent)); transition:opacity .22s ease; }
+.music-console:hover .console-mark,.music-console:focus-visible .console-mark { opacity:1; }
+.console-letter { font-size:36px; line-height:1; font-weight:550; font-style:italic; letter-spacing:-.04em; }
+.console-letter-kugou { font-weight:650; }
+.console-copy { display:flex; flex-direction:column; align-items:center; width:100%; gap:8px; }
+.console-name { font-size:14px; line-height:24px; font-weight:600; white-space:nowrap; }
+.console-english { font-size:9px; line-height:16px; color:#a4a4ac; letter-spacing:.05em; white-space:nowrap; }
+.console-note { margin:24px 0; font-size:11px; line-height:16px; color:#b5b5bd; white-space:nowrap; }
+.console-bottom { width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:16px; border-top:1px solid #ffffff06; }
+.console-level { height:16px; display:flex; align-items:center; gap:3px; }
+.console-level i { display:block; width:2px; height:8px; border-radius:1px; background:#626268; position:relative; }
+.console-level i:nth-child(2),.console-level i:nth-child(3) { height:12px; }
+.console-level i::after { content:''; position:absolute; inset:0; border-radius:inherit; background:var(--console-accent); opacity:0; box-shadow:0 0 4px color-mix(in srgb,var(--console-accent) 25%,transparent); }
+.music-console:hover .console-level i::after,.music-console:focus-visible .console-level i::after { animation:console-light-on .55s ease-out var(--level-delay) both; }
+@keyframes console-light-on { from { opacity:0; transform:scaleY(.7); } to { opacity:.85; transform:scaleY(1); } }
+.console-action { display:inline-flex; align-items:center; gap:4px; color:#bdbdc5; font-size:10px; line-height:16px; }
+@media(max-width:1000px) { .music-console { padding-inline:12px; } .console-platter { width:88px; margin-block:16px 20px; } .console-english { font-size:8px; letter-spacing:0; } .console-note { font-size:10px; } }
+@media(prefers-reduced-motion:reduce) { .music-console,.console-mark { transition:none; } .music-console:hover .console-level i::after,.music-console:focus-visible .console-level i::after { animation:none; opacity:.85; } }
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) { .music-console { background:#242426; backdrop-filter:none; -webkit-backdrop-filter:none; border-color:#ffffff40; } .console-mark { filter:none; opacity:1; } .console-english,.console-note,.console-action { color:#ccc; } }
+@media(forced-colors:active) { .music-console { border:1px solid ButtonText; background:ButtonFace; color:ButtonText; } .console-platter { border:1px solid ButtonText; } .console-mark { color:ButtonText; filter:none; } }

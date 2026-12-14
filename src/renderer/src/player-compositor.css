@@ -1,0 +1,4 @@
+.now-playing-dialog .flow-record .cover-flow-reflection { opacity:.75; }
+.now-playing-dialog .flow-record .cover-flow-reflection img { filter:none!important; }
+.now-playing-dialog .flow-visibility { will-change:auto; }
+

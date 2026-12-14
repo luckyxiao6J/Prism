@@ -1,0 +1,126 @@
+/* Prism: material is confined to playback controls and platform connection actions. */
+[data-prism-player-bar] .playing-song-copy p,[data-prism-player-bar] .transport-button,[data-prism-player-bar] .transport-play { color:#fff; }
+[data-prism-player-bar] .playing-song-copy span,[data-prism-player-bar] .playing-progress,[data-prism-player-bar] .playing-volume { color:#f0f0f4; }
+.welcome-shell .platform-card {
+ padding:24px; border:0; border-radius:32px; background:rgb(28 28 30 / 60%);
+ backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px);
+ box-shadow:inset 0 1px 0 #ffffff1f,inset 0 -1px 0 #ffffff05,0 12px 32px #0004;
+ transition:none; will-change:transform;
+}
+@supports(corner-shape:squircle) { .welcome-shell .platform-card { corner-shape:squircle; border-radius:40px; } }
+.welcome-shell .platform-card-top { margin-bottom:24px; }
+.welcome-shell .platform-name { line-height:24px; }
+.welcome-shell .platform-english { margin-top:8px; line-height:16px; }
+.welcome-shell .platform-note { margin-top:24px; line-height:24px; }
+.welcome-shell .platform-action { margin-top:16px; padding-top:16px; line-height:16px; }
+.welcome-shell .platform-card:hover .platform-arrow { transform:none; }
+.lyric-line.lyric-emphasis { color:#fff; }
+.lyric-translation { color:rgb(255 255 255 / 50%); }
+.lyrics-font-controls { opacity:0; }
+.lyrics-panel:hover .lyrics-font-controls,.lyrics-panel:focus-within .lyrics-font-controls { opacity:1; }
+.lyrics-scroller { position:relative; flex:1; min-height:0; display:flex; }
+.night-lyrics .lyrics-viewport { padding-right:24px; }
+.lyric-scrollbar { position:absolute; inset:0 -8px 0 auto; width:24px; border:0; background:transparent; opacity:.2; cursor:grab; touch-action:none; transition:opacity .18s ease; outline-offset:0; }
+.lyric-scrollbar:hover,.lyric-scrollbar:focus-visible,.lyric-scrollbar[data-dragging=true] { opacity:.5; }
+.lyric-scrollbar[data-dragging=true] { cursor:grabbing; }
+.lyric-scroll-thumb { position:absolute; top:0; left:10px; width:4px; border-radius:999px; background:#fff; will-change:transform; pointer-events:none; }
+@media(hover:none),(prefers-contrast:more) { .lyrics-font-controls { opacity:1; } .lyric-scrollbar { opacity:.5; } }
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+ .app-shell .library-content > [data-prism-player-bar],.now-playing-surface .now-playing-controls [data-prism-player-bar],.welcome-shell .platform-card {
+ background:#202024; backdrop-filter:none!important; -webkit-backdrop-filter:none!important;
+ }
+ .lyric-translation { color:#ccc; }
+}
+@media(prefers-reduced-motion:reduce) { .welcome-shell .platform-card,.lyric-scrollbar { transition:none; } }
+@media(forced-colors:active) { .lyric-scroll-thumb { background:CanvasText; } .lyric-scrollbar { opacity:1; } }
+
+/* Still light beneath functional glass; gradients rasterize without filter blur. */
+.prism-global-glow {
+ position:absolute; inset:46px 0 0; z-index:0; pointer-events:none; opacity:.15;
+ background:radial-gradient(ellipse at 12% 20%,#5b72b5 0%,#343c722e 52%,transparent 78%),radial-gradient(ellipse at 88% 80%,#7b548e 0%,transparent 75%);
+}
+.app-shell > .prism-global-glow { z-index:0; }
+.welcome-shell .welcome-atmosphere { background:none; }
+.welcome-shell::after { content:none; }
+.app-shell .sidebar.glass {
+ position:relative;
+}
+.sidebar .nav-item { position:relative; }
+.app-shell .sidebar .nav-active {
+ background:rgb(255 255 255 / 10%); color:#fff;
+ backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+ box-shadow:inset 0 1px 0 #ffffff18,inset 0 -1px 0 #00000018,0 0 15px rgb(255 255 255 / 5%);
+}
+.sidebar .nav-active::before {
+ content:''; position:absolute; left:0; top:27%; bottom:27%; width:2px; border-radius:999px;
+ background:#dedff0b3; box-shadow:0 0 8px #c1c5e840; pointer-events:none;
+}
+.sidebar .user-playlists,.sidebar .account-panel { border-color:rgb(255 255 255 / 5%); }
+.welcome-shell .platform-card {
+ background:rgb(255 255 255 / 5%); border:1px solid rgb(255 255 255 / 10%);
+}
+.welcome-shell .platform-card {
+ box-shadow:inset 0 1px 0 rgb(255 255 255 / 10%),inset 0 -1px 0 #ffffff04,0 12px 32px #0004;
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+ .prism-global-glow { display:none; }
+ .app-shell .sidebar .nav-active { background:#303036; backdrop-filter:none; -webkit-backdrop-filter:none; }
+ .welcome-shell .platform-card { background:#202024; }
+}
+@media(forced-colors:active) {
+ .prism-global-glow { display:none; }
+ .sidebar .nav-active::before { background:Highlight; box-shadow:none; }
+}
+
+/* Explicit layers make the same ambient field visible beneath both screens. */
+.welcome-shell > .welcome-content,.welcome-shell > .welcome-footer { position:relative; z-index:1; }
+.welcome-shell > .welcome-atmosphere { display:none; }
+.library-atmosphere .album-ambient-glow { opacity:.2; }
+.library-atmosphere .album-glow-orb {
+ filter:blur(120px); mask-image:none; animation:none; will-change:auto;
+}
+.library-atmosphere .album-glow-primary { width:115%; height:120%; left:-28%; top:-30%; }
+.library-atmosphere .album-glow-secondary { width:85%; height:95%; right:-25%; bottom:-35%; }
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+ .welcome-shell .platform-card { background:#202024; border-color:#ffffff40; }
+ .app-shell .sidebar .nav-active { background:#303036; }
+ .library-atmosphere .album-ambient-glow { opacity:0; }
+}
+
+/* Sibling glass surfaces: the right pane contains and clips all player paint. */
+.app-shell { --sidebar-width:232px; --prism-glass-radius:28px; --prism-glass-blur:blur(32px) saturate(1.5) brightness(1.1); --prism-glass-highlight:inset 0 1px 0 rgb(255 255 255 / 16%); }
+.app-shell > .library-layout {
+ display:grid; grid-template-columns:var(--sidebar-width) minmax(0,1fr);
+ height:100dvh; padding:0; box-sizing:border-box; align-items:stretch;
+}
+.app-shell .sidebar.glass {
+ width:auto; height:100dvh; min-height:0; box-sizing:border-box; padding:70px 16px 20px;
+ position:relative; z-index:12; isolation:isolate;
+ border-radius:0 var(--prism-glass-radius) var(--prism-glass-radius) 0;
+}
+.app-shell .library-content {
+ position:relative; z-index:10; isolation:isolate; overflow:clip;
+ height:100dvh; padding-top:46px; box-sizing:border-box; min-width:0;
+}
+@media(max-width:1000px) {
+ .app-shell { --sidebar-width:208px; }
+}
+
+/* Backdrop surfaces own stable layers; pointer movement never changes their blur. */
+.app-shell .nav-active,.showcase-card-play,.showcase-secondary,.login-dialog { transform:translateZ(0); }
+.welcome-orb,.welcome-waves,.welcome-note,.ambient-mesh-orb,.library-atmosphere .album-glow-orb { animation:none!important; }
+
+/* Neutral navigation; all artwork light belongs exclusively to the right pane. */
+.app-shell { background:#0b0b0c; }
+.app-shell .sidebar .nav-active { background:rgb(255 255 255 / 8%); backdrop-filter:none; -webkit-backdrop-filter:none; }
+.library-content > .library-atmosphere { position:absolute; inset:46px 0 0; z-index:0; overflow:hidden; pointer-events:none; }
+.library-content > .library-main { position:relative; z-index:1; }
+.library-content .library-atmosphere .album-ambient-glow { opacity:.2; filter:saturate(.3) brightness(.5); transform:translateZ(0); }
+.library-content .library-atmosphere .album-glow-orb { filter:none; animation:none!important; }
+.library-content .library-atmosphere .album-glow-primary { width:115%; height:120%; left:-28%; top:-30%; }
+.library-content .library-atmosphere .album-glow-secondary { width:85%; height:95%; right:-25%; bottom:-35%; }
+.app-shell .track-table thead,.app-shell .track-table thead tr,.app-shell .track-table th { background:transparent; }
+.app-shell .track-table th { position:static; color:rgb(255 255 255 / 40%); backdrop-filter:none; -webkit-backdrop-filter:none; }
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+ .app-shell .track-table th { color:#bdbdbd; }
+}

@@ -1,0 +1,57 @@
+/* Camera layout: neutral grey atmosphere and a persistent shared device. */
+.camera-login { background:radial-gradient(ellipse at 50% 45%,#353539 0%,#252528 45%,#18181b 100%); }
+.camera-login .darkroom-titlebar { background:#202022; }
+.camera-spotlight { position:absolute; pointer-events:none; inset:46px 0 0; background:radial-gradient(ellipse 36% 65% at 50% 0%,#e5e7ff0c,transparent 75%); }
+.camera-login .camera-logo { filter:drop-shadow(0 0 16px #ccd4ff20); }
+.camera-stage { isolation:isolate; }
+.camera-overview { width:100%; max-width:1160px; margin:auto; padding-block:24px; text-align:center; }
+.camera-overview .darkroom-intro { margin-bottom:40px; }
+.camera-overview[aria-hidden=true] { pointer-events:none; }
+.camera-devices { perspective:1200px; transform:rotateX(2deg); padding-top:0; }
+.camera-slot { min-width:0; aspect-ratio:.84; }
+.camera-slot .darkroom-device { width:100%; }
+.camera-login .camera-device-card { display:flex; flex-direction:column; justify-content:center; align-items:center; padding:24px; gap:16px; width:100%; aspect-ratio:1; border-radius:24px; background:rgb(255 255 255 / 4%); box-shadow:inset 0 1px 0 #ffffff26,0 16px 32px #0003; border:1px solid #ffffff10; }
+.camera-device-card .vinyl-artwork { width:90%; }
+.camera-device-label { display:flex; align-items:center; justify-content:center; gap:8px; font-size:12px; color:#dedee5; line-height:24px; white-space:nowrap; }
+.camera-device-label>svg { width:16px; height:16px; }
+.camera-device-label>.console-letter { font-size:16px; }
+.camera-slot .device-caption { margin-top:12px; }
+.camera-connection { grid-template-columns:repeat(2,minmax(0,1fr)); gap:56px; pointer-events:auto; }
+.camera-connection::before { display:none!important; }
+.camera-hero-column { min-width:0; display:grid; place-items:center; }
+.camera-login .camera-hero-card { width:100%; padding:32px; }
+.camera-hero-card .camera-device-label { font-size:16px; line-height:28px; }
+/* Artwork may illuminate only the main pane; neutral glass retains its identity. */
+.app-shell .library-content { background:#252527; }
+.library-content .library-atmosphere .album-ambient-glow { opacity:.23; filter:saturate(.45) brightness(.7); }
+.app-shell .titlebar { background:#202022; }
+/* Lyric mode: artwork, title and transport on the left; large lyrics on the right. */
+.lyrics-layout .night-album { --cover-size:min(30vh,310px); top:50%; margin-top:calc((var(--cover-size) + 250px) / -2); }
+.lyrics-layout .night-album .now-playing-metadata { margin-top:24px; text-align:center; }
+.lyrics-layout .night-lyrics { left:51%; right:5%; top:5%; bottom:6%; }
+.lyrics-left-controls { width:max(100%,300px); position:relative; left:50%; transform:translateX(-50%); margin-top:20px; }
+.lyrics-left-controls [data-prism-player-bar] { flex-direction:column; }
+.lyrics-left-controls .playing-song { display:none; }
+.lyrics-left-controls .playing-center { width:100%; flex-direction:column-reverse; gap:20px; }
+.lyrics-left-controls .playing-progress { width:100%; }
+.lyrics-left-controls .transport-controls { justify-content:center; gap:16px; }
+.lyrics-left-controls .playing-volume { width:100%; justify-content:center; }
+.lyrics-left-controls .playing-volume input { flex:1; width:auto; max-width:240px; }
+.lyrics-left-controls .transport-play { width:40px; height:40px; }
+@media(max-width:1000px) { .camera-connection { gap:32px; } .camera-login .camera-device-card { padding:16px; gap:12px; } .camera-device-label { font-size:11px; gap:4px; } .lyrics-left-controls { width:max(100%,260px); } .lyrics-layout .night-album { --cover-size:min(29vh,270px); } }
+@media(max-height:700px) { .camera-overview .darkroom-intro { margin-bottom:24px; } .lyrics-layout .night-album { --cover-size:200px; margin-top:-220px; } .lyrics-layout .night-album .now-playing-metadata { margin-top:16px; } .lyrics-left-controls { margin-top:12px; } }
+/* A fixed light cone gives the room direction without blurred moving surfaces. */
+.camera-login { background:radial-gradient(ellipse 75% 32% at 50% 76%,#252529 0%,#121214 65%,#09090b 100%); }
+.camera-spotlight { inset:46px 0 0; background:none; overflow:hidden; }
+.camera-spotlight::before { content:''; position:absolute; top:-6%; left:12%; width:76%; height:90%; background:conic-gradient(from 150deg at 50% 0%,transparent 0deg,#c8c7e808 12deg,#e6e4ff1c 30deg,#c8c7e808 48deg,transparent 60deg); mask-image:radial-gradient(ellipse 65% 95% at 50% 0%,#000 15%,#0009 50%,transparent 90%); }
+.camera-spotlight::after { content:''; position:absolute; left:15%; right:15%; top:58%; height:32%; background:radial-gradient(ellipse,#d9d7f50d,transparent 70%); }
+.camera-login .camera-device-card { box-shadow:inset 0 1px 0 #ffffff30,0 24px 44px #0009,0 48px 80px #0005; border-color:#ffffff0b; }
+.camera-login .darkroom-device:focus:not(:focus-visible) { outline:none; }
+.camera-login .camera-device-card { transform:none; }
+.app-shell .sidebar.glass { border-radius:0; }
+.library-location { display:flex; align-items:center; gap:12px; }
+.library-back { display:grid; place-items:center; width:32px; height:32px; border-radius:8px; color:#ddd; }
+.ambient-palette { position:absolute; inset:0; will-change:opacity; }
+.library-content .library-atmosphere .album-ambient-glow,.now-playing-backdrop .album-ambient-glow { filter:none; opacity:.13; }
+.now-playing-backdrop .album-glow-orb { width:85%; height:85%; }
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) { .camera-spotlight { display:none; } .library-content .library-atmosphere,.now-playing-backdrop .album-ambient-glow { visibility:hidden; } }

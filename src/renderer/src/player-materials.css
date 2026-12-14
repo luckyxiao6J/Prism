@@ -1,0 +1,30 @@
+/* Static atmospheric layer and functional glass controls. The 3D scene is untouched. */
+.album-ambient-glow { opacity:.26; inset:0; contain:strict; }
+.album-glow-orb { position:absolute; border-radius:50%; width:72%; height:85%; pointer-events:none; }
+.album-glow-primary { left:-18%; top:-24%; }
+.album-glow-secondary { right:-20%; bottom:-24%; }
+.now-playing-surface .album-glow-orb { filter:blur(120px)!important; }
+.now-playing-blur { background:radial-gradient(ellipse at 50% 40%,#0a0a0a40 0%,transparent 70%); }
+.now-playing-controls {
+  width:min(800px,calc(100% - 64px)); margin:0 auto 24px; padding:0;
+  flex-shrink:0; position:relative; z-index:2;
+}
+.now-playing-controls .playing-song { display:none; }
+.now-playing-controls .playing-center { min-width:0; gap:4px; }
+.now-playing-controls .playing-progress { width:100%; font-size:.75rem; }
+.now-playing-controls .playing-volume { justify-self:end; font-size:.75rem; }
+.now-playing-controls .playing-volume input { width:80px; }
+.now-playing-controls .transport-button { width:36px; height:36px; }
+.now-playing-controls .transport-play { width:40px; height:40px; background:#ffffff0c; border:1px solid #ffffff08; }
+.now-playing-controls .transport-balance { width:36px; }
+.now-playing-controls .transport-controls { gap:8px; }
+.now-playing-controls .player-error { bottom:calc(100% + 12px); border-radius:12px; }
+@media (max-width:1000px) {
+  .now-playing-controls { width:min(800px,calc(100% - 48px)); margin-bottom:20px; }
+}
+@media (max-height:700px) {
+  .now-playing-controls { margin-bottom:16px; }
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+  .album-ambient-glow { opacity:0; }
+}

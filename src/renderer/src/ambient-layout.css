@@ -1,0 +1,36 @@
+/* Final composition: colored light behind content, neutral floating controls above it. */
+.app-shell { background:#1b1b1e; }
+.context-atmosphere { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+.context-atmosphere::after { content:none; }
+.context-atmosphere .album-ambient-glow { inset:0; opacity:.4; filter:none; }
+.context-atmosphere .album-glow-orb { filter:blur(150px)!important; width:110vw; height:110vh; animation:none!important; }
+.context-atmosphere .album-glow-primary { left:-35vw; bottom:-45vh; top:auto; right:auto; }
+.context-atmosphere .album-glow-secondary { right:-35vw; top:-45vh; bottom:auto; left:auto; }
+/* Keep the scene's 3D ancestors unfiltered. Only the isolated light plane blurs. */
+.now-playing-surface { background:#18181b!important; }
+.now-playing-backdrop { position:fixed; inset:0; z-index:0; display:block; mask-image:none; pointer-events:none; overflow:hidden; }
+.now-playing-backdrop .album-ambient-glow { inset:0; z-index:0; opacity:.4; filter:none!important; }
+.now-playing-surface .now-playing-backdrop .album-glow-orb { filter:blur(150px)!important; width:110vw; height:110vh; animation:none!important; }
+.now-playing-backdrop .album-glow-primary { left:-35vw; bottom:-45vh; top:auto; right:auto; }
+.now-playing-backdrop .album-glow-secondary { right:-35vw; top:-45vh; bottom:auto; left:auto; }
+.now-playing-backdrop .now-playing-blur { background:transparent; }
+.now-playing-stage,.night-album,.night-lyrics,.night-lyrics .lyrics-panel { background:transparent; }
+/* The native titlebar consumes 46px; the island has 16px clearance below it. */
+.app-shell>.library-layout { display:flex; align-items:stretch; height:100dvh; padding:46px 0 0; box-sizing:border-box; }
+.app-shell .sidebar.glass {
+ flex:0 0 var(--sidebar-width); width:var(--sidebar-width); height:calc(100dvh - 78px); min-height:0;
+ margin:16px; padding:24px 16px 20px; border-radius:24px; overflow-y:auto; scrollbar-width:thin; z-index:20;
+}
+.app-shell .library-content { flex:1; width:0; min-width:0; height:100%; padding-top:0; background:transparent; z-index:auto; isolation:auto; transform:none; will-change:auto; }
+/* Color transitions use opacity on prepainted light planes, never an animated blur. */
+.ambient-palette { contain:paint; }
+@media(max-width:1000px) { .app-shell .sidebar.glass { margin:16px 8px 16px 16px; } .app-shell .library-main { padding-left:24px; padding-right:24px; } }
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+ .context-atmosphere,.now-playing-backdrop { display:none; }
+}
+
+.camera-login { background:#0a0a0a; }
+
+/* Content shares the album atmosphere; opaque panel paint belongs to materials. */
+.app-shell { background:#0a0a0a; }
+.app-shell .library-content { background:transparent; }

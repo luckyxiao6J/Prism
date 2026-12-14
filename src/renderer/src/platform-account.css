@@ -1,0 +1,37 @@
+/* The wallet has reserved space; the library scrolls above it without overlap. */
+.app-shell .sidebar.glass { overflow:hidden; }
+.sidebar>.sidebar-library-scroll { flex:1 1 0; margin:0; padding:0; min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; scrollbar-color:#ffffff18 transparent; overscroll-behavior:contain; }
+.sidebar .sidebar-account-block { --wallet-card-height:64px; margin-top:12px; flex:0 0 auto; padding-top:0; min-width:0; }
+.wallet-stage { position:relative; margin-inline:2px; overflow:visible; }
+.wallet-card-slot { position:absolute; left:4px; right:4px; bottom:8px; height:var(--wallet-card-height); isolation:isolate; }
+.wallet-card-surface { position:absolute; inset:0; display:flex; align-items:center; gap:10px; padding:10px 26px 10px 12px; border:1px solid #ffffff17; border-radius:15px; background:linear-gradient(128deg,rgb(var(--wallet-tint) / .15),transparent 75%),#151518; box-shadow:0 5px 10px #0004,inset 0 1px 0 #ffffff0b; pointer-events:none; }
+.wallet-card-surface .account-avatar,.wallet-avatar-fallback { width:32px; height:32px; flex:0 0 32px; border-radius:50%; object-fit:cover; }
+.wallet-avatar-fallback { display:grid; place-items:center; background:rgb(var(--wallet-tint) / .2); }
+.wallet-card-surface .account-info { flex:1; min-width:0; }
+.wallet-card-surface .account-info p { font-size:12px; line-height:17px; font-weight:500; margin:0; }
+.wallet-card-meta { min-height:15px; display:flex; align-items:center; gap:5px; min-width:0; }
+.wallet-card-meta>[data-tier] { margin:0; flex:none; }
+.wallet-card-meta [data-tier]>span { font-size:9px; }
+.wallet-platform-name { display:block; font-size:9px; line-height:13px; color:#c0bac5; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wallet-platform-badge { position:absolute; right:9px; top:10px; }
+.wallet-platform-badge .platform-badge { width:12px; min-width:12px; height:12px; font-size:8px; }
+.wallet-card-lift-shadow,.wallet-card-highlight { position:absolute; inset:-1px; border-radius:inherit; pointer-events:none; }
+.wallet-card-lift-shadow { z-index:-1; box-shadow:0 16px 28px #0009; }
+.wallet-card-highlight { border:1px solid #ffffff50; }
+.wallet-card-select { position:absolute; inset:0; width:100%; border-radius:15px; background:transparent; z-index:2; }
+.wallet-card-select:focus-visible { outline:2px solid #ddd; outline-offset:3px; }
+.wallet-signout { position:absolute; right:4px; bottom:2px; width:24px; height:24px; z-index:3; display:grid; place-items:center; border-radius:7px; color:#ddd; opacity:0; }
+.wallet-signout>span { display:grid; place-items:center; }
+.account-wallet[data-expanded=true] .wallet-signout { opacity:.35; }
+.wallet-card-slot[data-front=true]:hover .wallet-signout { opacity:.5; }
+.wallet-signout:focus-visible { opacity:1!important; background:#ffffff0b; outline:none; }
+.wallet-signout:hover { opacity:1!important; }
+.wallet-signout:focus-visible { outline:1px solid #ddd; }
+.wallet-signout:disabled { pointer-events:none; }
+.sidebar-connect-account { width:100%; text-align:left; padding:12px 8px; color:#c8c8d0; font-size:12px; }
+.cloud-retry { display:block; padding:4px 0; text-decoration:underline; }
+.platform-library-collection .showcase-card-image { width:100%; display:grid; place-items:center; aspect-ratio:1; }
+@media(max-height:740px) { .sidebar .sidebar-account-block { --wallet-card-height:52px; } .wallet-card-surface { gap:8px; padding:8px 25px 8px 10px; border-radius:13px; } .wallet-card-surface .account-avatar,.wallet-avatar-fallback { width:28px; height:28px; flex-basis:28px; } .wallet-card-surface .account-info p { font-size:11px; line-height:15px; } .wallet-card-meta { min-height:13px; gap:4px; } .wallet-platform-name { font-size:9px; line-height:12px; } }
+@media(hover:none) { .wallet-card-slot[data-front=true] .wallet-signout { opacity:.45; } }
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) { .wallet-card-surface { background:#25252a; border-color:#ffffff50; } .wallet-platform-name { color:#d2d2dc; } }
+@media(forced-colors:active) { .wallet-card-surface { background:Canvas; color:CanvasText; border:1px solid CanvasText; } .wallet-platform-name { color:CanvasText; } .wallet-card-highlight { border-color:Highlight; } }

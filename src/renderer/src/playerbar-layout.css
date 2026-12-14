@@ -1,0 +1,39 @@
+/* One transport layout in Home, Cover Flow and Lyrics. Fixed bounds are measured
+   from the main column; the fullscreen host uses the same wide panel at the bottom. */
+:root body [data-prism-player-bar][data-layout] { display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; flex-shrink:0; box-sizing:border-box; height:112px; min-height:112px; padding:16px 20px; gap:16px; transition:none; }
+:root body [data-prism-player-bar][data-layout] .playing-song { display:flex; flex:0 0 clamp(144px,20%,208px); width:auto; max-width:208px; min-width:0; align-items:center; gap:12px; }
+:root body [data-prism-player-bar][data-layout] .playing-cover { width:48px; height:48px; flex:none; }
+:root body [data-prism-player-bar][data-layout] .playing-song-copy { flex:1; width:0; min-width:0; overflow:hidden; }
+:root body [data-prism-player-bar][data-layout] .playing-song-copy p,:root body [data-prism-player-bar][data-layout] .playing-song-copy span { display:block; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+:root body [data-prism-player-bar][data-layout] .playing-center { display:flex; flex-direction:column; justify-content:center; align-items:stretch; flex:1 0 240px; width:auto; min-width:240px; max-width:440px; gap:8px; }
+:root body [data-prism-player-bar][data-layout] .transport-controls { display:flex; flex:none; align-items:center; justify-content:center; gap:6px; width:100%; flex-wrap:nowrap; }
+:root body [data-prism-player-bar][data-layout] .transport-controls>* { flex-shrink:0; }
+:root body [data-prism-player-bar][data-layout] .transport-button { width:30px; height:30px; }
+:root body [data-prism-player-bar][data-layout] .transport-play { width:40px; height:40px; flex:none; }
+:root body [data-prism-player-bar][data-layout] .transport-balance { width:30px; }
+:root body [data-prism-player-bar][data-layout] .playing-progress { display:flex; flex:1; align-items:center; gap:8px; width:100%; min-width:0; font-size:11px; font-variant-numeric:tabular-nums; }
+:root body [data-prism-player-bar][data-layout] .playing-progress>span { flex:none; }
+:root body [data-prism-player-bar][data-layout] .playing-progress>input { display:block; flex:1 1 0; width:0; min-width:0; }
+:root body [data-prism-player-bar][data-layout] .playing-volume { display:flex; flex:0 0 auto; align-items:center; justify-content:flex-end; min-width:0; gap:6px; font-size:11px; }
+:root body [data-prism-player-bar][data-layout] .playing-volume>input { width:64px; flex:0 0 64px; }
+:root body [data-prism-player-bar][data-layout] .player-tools { flex:none; }
+:root body [data-prism-player-bar][data-layout][data-layout=compact] { height:auto; min-height:144px; flex-wrap:wrap; gap:8px 12px; padding:12px 14px; }
+:root body [data-prism-player-bar][data-layout][data-layout=compact] .playing-song { order:1; flex:1 0 calc(100% - 114px); max-width:calc(100% - 114px); min-width:0; }
+:root body [data-prism-player-bar][data-layout][data-layout=compact] .playing-cover { width:40px; height:40px; }
+:root body [data-prism-player-bar][data-layout][data-layout=compact] .playing-volume { order:2; flex:0 0 100px; justify-content:flex-end; }
+:root body [data-prism-player-bar][data-layout][data-layout=compact] .playing-volume>input,:root body [data-prism-player-bar][data-layout][data-layout=compact] .volume-value { display:none; }
+:root body [data-prism-player-bar][data-layout][data-layout=compact] .playing-center { order:3; flex:0 0 100%; width:100%; min-width:0; max-width:none; }
+.now-playing-surface>.now-playing-controls { position:absolute; inset:auto 24px 24px; width:min(1024px,calc(100% - 48px)); margin:0 auto; padding:0; z-index:5; }
+.now-playing-surface>.now-playing-controls>[data-prism-player-bar] { position:relative; inset:auto; width:100%; max-width:1024px; min-width:600px; margin:0; }
+.now-playing-surface .night-stage { margin-bottom:148px; }
+.app-shell .library-main { padding-bottom:188px; }
+@media(prefers-reduced-motion:reduce) { :root body [data-prism-player-bar][data-layout] { transition:none; } }
+
+.app-shell .library-content>[data-prism-player-bar] { position:fixed; }
+
+:root body [data-prism-player-bar][data-layout] .playing-song { visibility:visible; }
+.now-playing-metadata h3 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.now-playing-metadata p { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* Center the actual artwork + metadata group, without the removed left transport allowance. */
+.now-playing-surface .night-album { top:50%; margin-top:0; }
