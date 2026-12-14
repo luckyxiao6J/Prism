@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+<defs>
+<clipPath id="outline"><path d="M43.856406 28L154.707658 92Q168.564065 100 154.707658 108L43.856406 172Q30 180 30 164V36Q30 20 43.856406 28Z"/></clipPath>
+<linearGradient id="top" x1="30" y1="20" x2="168.564065" y2="100" gradientUnits="userSpaceOnUse"><stop stop-color="#32E4DE"/><stop offset=".5" stop-color="#27BFF6"/><stop offset="1" stop-color="#4778F5"/></linearGradient>
+<linearGradient id="bottom" x1="168.564065" y1="100" x2="30" y2="180" gradientUnits="userSpaceOnUse"><stop stop-color="#4778F5"/><stop offset=".55" stop-color="#8060F4"/><stop offset="1" stop-color="#AA66EA"/></linearGradient>
+<linearGradient id="left" x1="30" y1="20" x2="30" y2="180" gradientUnits="userSpaceOnUse"><stop stop-color="#32E4DE"/><stop offset=".5" stop-color="#20C9D8"/><stop offset="1" stop-color="#478CEB"/></linearGradient>
+</defs>
+<g clip-path="url(#outline)">
+<path d="M30 20L168.564065 100L30 180Z" fill="#299FE8"/>
+<path d="M30 20L168.564065 100L76.188022 100Z" fill="url(#top)"/>
+<path d="M168.564065 100L30 180L76.188022 100Z" fill="url(#bottom)"/>
+<path d="M30 180L30 20L76.188022 100Z" fill="url(#left)"/>
+</g></svg>
