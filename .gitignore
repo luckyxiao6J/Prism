@@ -1,0 +1,27 @@
+node_modules/
+out/
+dist/
+*.log
+.env
+.env.*
+!.env.example
+
+data/
+/tests/electron-login-result.json
+/tests/login-preview.png
+
+release/
+
+# Local test profiles, credentials and generated captures
+tests/data/
+**/electron-*/
+**/auth/*.json
+**/anonymous_token
+*.pfx
+*.p12
+*.pem
+*.key
+coverage/
+.DS_Store
+Thumbs.db
+scripts/profile-migration.cjs
