@@ -1,8 +1,14 @@
 import { contextBridge, ipcRenderer } from 'electron'
+import type { DesktopLyricController } from '../shared/desktop-lyrics'
 import type { AuthBridge } from '../shared/auth'
 
 // Expose specific operations only; never expose ipcRenderer or credentials.
 const auth: AuthBridge = {
+  getDiscovery:refresh=>ipcRenderer.invoke('music:discovery',refresh),
+  getDiscoveryChart:input=>ipcRenderer.invoke('music:discovery-chart',input),
+  externalQr: p=>ipcRenderer.invoke('auth:external-qr',p),
+  checkExternal: id=>ipcRenderer.invoke('auth:external-check',id),
+  restoreExternal: p=>ipcRenderer.invoke('auth:external-restore',p),
   createQr: () => ipcRenderer.invoke('auth:qr-create'),
   checkQr: sessionId => ipcRenderer.invoke('auth:qr-check', sessionId),
   cancelQr: sessionId => ipcRenderer.invoke('auth:qr-cancel', sessionId),
@@ -12,6 +18,8 @@ const auth: AuthBridge = {
   getPlaylists: () => ipcRenderer.invoke('account:playlists'),
   getVipInfo: () => ipcRenderer.invoke('account:vip'),
   getPlaylistThemeCover: id => ipcRenderer.invoke('music:playlist-theme-cover', id),
+  externalUrl: (ref, quality, preview)=>ipcRenderer.invoke('music:external-url',ref,{ quality, preview }),
+  externalDaily: p=>ipcRenderer.invoke('music:external-daily',p),
   getDailyRecommendations: (limit = 20) => ipcRenderer.invoke('music:daily-recommendations', limit),
   getPlaylistTracks: id => ipcRenderer.invoke('music:playlist-tracks', id),
   searchCatalog: (query,type) => ipcRenderer.invoke('music:search-catalog',{query,type}),
@@ -38,3 +46,21 @@ const windowControls: import('../shared/window').WindowControlsBridge = {
  }
 }
 contextBridge.exposeInMainWorld('windowControls', Object.freeze(windowControls))
+
+const desktopLyrics: DesktopLyricController = {
+  status: () => ipcRenderer.invoke('desktop-lyrics:get'),
+  show: open => ipcRenderer.invoke('desktop-lyrics:show', open),
+  configure: patch => ipcRenderer.invoke('desktop-lyrics:configure', patch),
+  publish: frame => ipcRenderer.send('desktop-lyrics:frame', frame),
+  onPlayback: callback => {
+    const listener = (_event: Electron.IpcRendererEvent, action: Parameters<typeof callback>[0]) => callback(action)
+    ipcRenderer.on('desktop-lyrics:playback', listener)
+    return () => { ipcRenderer.off('desktop-lyrics:playback', listener) }
+  },
+  subscribe: callback => {
+    const listener = (_event: Electron.IpcRendererEvent, status: Parameters<typeof callback>[0]) => callback(status)
+    ipcRenderer.on('desktop-lyrics:status', listener)
+    return () => { ipcRenderer.off('desktop-lyrics:status', listener) }
+  }
+}
+contextBridge.exposeInMainWorld('desktopLyrics', Object.freeze(desktopLyrics))
