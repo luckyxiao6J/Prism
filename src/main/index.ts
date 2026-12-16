@@ -1,4 +1,5 @@
 import { app, BrowserWindow, dialog, nativeImage } from 'electron'
+import { registerDesktopLyrics } from './desktop-lyrics'
 import { registerAuth } from './auth'
 import { registerWindowControls } from './window-controls'
 import { configureMediaNetwork } from './media-network'
@@ -22,6 +23,8 @@ if (app.isPackaged) {
   app.setPath('userData', localData)
 }
 
+let mainWindow: BrowserWindow | undefined
+
 function createWindow(): void {
   const window = new BrowserWindow({
     icon: nativeImage.createFromPath(app.isPackaged ? join(__dirname, '../renderer/prism-icon.png') : join(app.getAppPath(), 'src/renderer/public/prism-icon.png')),
@@ -43,6 +46,9 @@ function createWindow(): void {
     }
   })
 
+  registerDesktopLyrics(window)
+  mainWindow = window
+  window.once('closed', () => { mainWindow = undefined })
   const sendWindowState = () => { if (!window.webContents.isDestroyed()) window.webContents.send('window:maximized', window.isMaximized()) }
   window.on('maximize', sendWindowState)
   window.on('unmaximize', sendWindowState)
@@ -63,7 +69,7 @@ if (!ownsInstance) {
   app.quit()
 } else {
 app.on('second-instance', () => {
-  const window = BrowserWindow.getAllWindows()[0]
+  const window = mainWindow
   if (window) { if (window.isMinimized()) window.restore(); window.show(); window.focus() }
 })
 app.whenReady().then(async () => {

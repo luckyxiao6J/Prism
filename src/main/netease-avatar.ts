@@ -16,7 +16,8 @@ export async function loadNeteaseAvatar(source: string, fetch: FetchAvatar): Pro
         options.headers.Referer = 'https://music.163.com/'
       }
     })
-    const mime = String(response.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase()
+    const type = String(response.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase()
+    const mime = type === 'image/jpg' ? 'image/jpeg' : type
     if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(mime)) return ''
     if (!response.data.byteLength) return url.href
     return 'data:' + mime + ';base64,' + Buffer.from(response.data).toString('base64')

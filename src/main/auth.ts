@@ -1,5 +1,8 @@
+import {ExternalAccounts,externalPlatform} from './external-accounts'
+import { DiscoveryService } from './discovery-service'
 import { createNeteaseApi } from './netease-api'
-import { app, ipcMain, safeStorage, shell } from 'electron'
+import { app, ipcMain, safeStorage, shell, net } from 'electron'
+import {createTtmlLoader} from './ttml-source'
 import type { IpcMainInvokeEvent } from 'electron'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -27,7 +30,9 @@ export async function registerAuth(): Promise<void> {
   process.env.TMP = temporaryDirectory
   const api = createNeteaseApi(app.getAppPath()) as MusicApi & AccountApi & PlaylistMusicApi & ScrobbleApi
   const vault = new PlatformCredentialVault(dataDirectory, safeStorage)
+  const external=new ExternalAccounts(app.getAppPath(),vault)
   const store = vault.forPlatform('netease')
+  const discovery=new DiscoveryService({api:api as ReturnType<typeof createNeteaseApi>,cookie:()=>store.read(),external:(...args)=>external.discoveryCatalog(...args)})
   const service = new AuthService(api, store, url => loadNeteaseAvatar(url, (source, options) => axios.get<ArrayBuffer>(source, options)))
 
   const scrobble = new ScrobbleService(api, store)
@@ -67,7 +72,7 @@ export async function registerAuth(): Promise<void> {
       fallbackUrl.searchParams.set('param', '300y300')
       return fallbackUrl.href
     }
-  })
+  },createTtmlLoader((url,signal)=>net.fetch(url,{signal,credentials:'omit',redirect:'error'})))
 
   function trusted(event: IpcMainInvokeEvent): boolean {
     if (!event.senderFrame || event.senderFrame !== event.sender.mainFrame) return false
@@ -83,7 +88,7 @@ export async function registerAuth(): Promise<void> {
       try { return { ok: true, data: await action(event, argument, option) } }
       catch (error) {
         // Never propagate library errors: they can include request headers/cookies.
-        return { ok: false, error: (error instanceof LoginError || error instanceof AccountError || error instanceof MusicRequestError || error instanceof CredentialStoreError) ? error.message : '网易云连接失败，请检查网络后重试。' }
+        return { ok: false, error: (error instanceof LoginError || error instanceof AccountError || error instanceof MusicRequestError || error instanceof CredentialStoreError) ? error.message : '平台连接失败，请检查网络后重试。' }
       }
     })
   }
@@ -91,9 +96,14 @@ export async function registerAuth(): Promise<void> {
     if (typeof value !== 'string' || !/^[a-f0-9-]{36}$/.test(value)) throw new LoginError('无效的二维码会话。')
     return value
   }
+  handle('music:discovery',(_,refresh)=>discovery.overview(refresh===true))
+  handle('music:discovery-chart',(_,input)=>discovery.chart(input))
+  handle('auth:external-qr',(event,p)=>external.create(event.sender.id,externalPlatform(p)))
+  handle('auth:external-check',(event,id)=>external.check(event.sender.id,ticketId(id)))
+  handle('auth:external-restore',(_,p)=>external.restore(externalPlatform(p)))
   handle('auth:qr-create', event => service.create(event.sender.id))
   handle('auth:qr-check', (event, id) => service.check(event.sender.id, ticketId(id)))
-  handle('auth:qr-cancel', (event, id) => { service.cancel(event.sender.id, ticketId(id)); return null })
+  handle('auth:qr-cancel', (event, id) => { service.cancel(event.sender.id, ticketId(id));external.cancel(event.sender.id,ticketId(id)); return null })
   handle('auth:restore', () => service.restore())
   handle('account:create-playlist', (_event, input) => account.createPlaylist(input))
   handle('account:add-playlist-song', (_event, input) => account.addSongToPlaylist(input))
@@ -103,6 +113,11 @@ export async function registerAuth(): Promise<void> {
     if (!Number.isSafeInteger(id) || (id as number) <= 0) throw new MusicRequestError('歌单 ID 无效。')
     return music.playlistThemeCover(id as number)
   })
+  handle('music:external-url',(_event,ref,option)=>{
+    const playback = option as { quality?: unknown; preview?: unknown } | undefined
+    return external.playback(ref as import('../shared/track-ref').TrackRef, playback?.quality, playback?.preview === true)
+  })
+  handle('music:external-daily', (_event,p)=>external.daily(externalPlatform(p)))
   handle('music:daily-recommendations', (_event, limit) => music.dailyRecommendations(limit === undefined ? 20 : limit as number))
   handle('music:playlist-tracks', (_event, id) => {
     if (!Number.isSafeInteger(id) || (id as number) <= 0) throw new MusicRequestError('歌单 ID 无效。')
@@ -142,13 +157,14 @@ export async function registerAuth(): Promise<void> {
     const selected = platform === undefined ? 'netease' : platform as MusicSource
     const selectedStore = vault.forPlatform(selected)
     if (selected === 'netease') await service.logout()
+    else if(selected==='qq'||selected==='kugou')await external.logout(selected)
     else await selectedStore.clear()
     return null
   })
   app.on('web-contents-created', (_event, contents) => {
-    contents.once('destroyed', () => service.cancel(contents.id))
+    contents.once('destroyed', () => (service.cancel(contents.id),external.cancel(contents.id)))
     contents.on('did-start-navigation', (_event, _url, _inPlace, isMainFrame) => {
-      if (isMainFrame) service.cancel(contents.id)
+      if (isMainFrame) (service.cancel(contents.id),external.cancel(contents.id))
     })
   })
 }

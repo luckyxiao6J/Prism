@@ -10,6 +10,7 @@ export interface PlaylistMusicApi {
   playlist_detail(params: Record<string, unknown>): Promise<ApiResponse>
   song_detail(params: Record<string, unknown>): Promise<ApiResponse>
   song_url_v1(params: Record<string, unknown>): Promise<ApiResponse>
+  lyric_new?(params: Record<string, unknown>): Promise<ApiResponse>
   lyric(params: Record<string, unknown>): Promise<ApiResponse>
 }
 
@@ -30,10 +31,16 @@ function safeMusicUrl(value: unknown): string {
 }
 
 export class MusicService {
+  private lyricCache = new Map<number, { expires: number; value: SongLyrics; size: number }>()
+  private lyricPending = new Map<number, Promise<SongLyrics>>()
+  private lyricCookie: string | undefined
+  private lyricBytes = 0
+
   constructor(
     private api: PlaylistMusicApi,
     private store: Pick<AuthStore, 'read'>,
-    private loadCover: CoverLoader = async url => safeMusicUrl(url)
+    private loadCover: CoverLoader = async url => safeMusicUrl(url),
+    private loadTimedLyrics:(id:number)=>Promise<string|null>=async()=>null
   ) {}
 
   private async request<T extends ApiResponse>(endpoint: string, action: () => Promise<T>): Promise<T['body']> {
@@ -184,11 +191,53 @@ export class MusicService {
 
   async lyrics(songId: number): Promise<SongLyrics> {
     const options = await this.credentials()
-    const body = await this.request('/lyric', () => this.api.lyric({ ...options, id: songId }))
+    if (this.lyricCookie !== options.cookie) {
+      this.lyricCookie = options.cookie
+      this.lyricCache.clear()
+      this.lyricPending.clear()
+      this.lyricBytes = 0
+    }
+    const cached = this.lyricCache.get(songId)
+    if (cached && cached.expires > Date.now()) return cached.value
+    const pending = this.lyricPending.get(songId)
+    if (pending) return pending
+    const context = options.cookie
+    const task = this.fetchLyrics(songId, options).then(value => {
+      if (this.lyricCookie === context && (value.lrc || value.yrc || value.ttml || value.instrumental)) {
+        const size = JSON.stringify(value).length * 2
+        const previous = this.lyricCache.get(songId)
+        this.lyricBytes -= previous?.size || 0
+        this.lyricCache.delete(songId)
+        this.lyricCache.set(songId, { value, size, expires: Date.now() + 30 * 60 * 1000 })
+        this.lyricBytes += size
+        while (this.lyricCache.size > 32 || this.lyricBytes > 2 * 1024 * 1024) {
+          const key = this.lyricCache.keys().next().value!
+          this.lyricBytes -= this.lyricCache.get(key)!.size
+          this.lyricCache.delete(key)
+        }
+      }
+      return value
+    }).finally(() => {
+      if (this.lyricPending.get(songId) === task) this.lyricPending.delete(songId)
+    })
+    this.lyricPending.set(songId, task)
+    return task
+  }
+
+  private async fetchLyrics(songId: number, options: Awaited<ReturnType<MusicService['credentials']>>): Promise<SongLyrics> {
+    const timed=this.loadTimedLyrics(songId).catch(()=>null)
+    let body: Record<string, any>
+    if (this.api.lyric_new) {
+      try { body = await this.request('/lyric/new', () => this.api.lyric_new!({ ...options, id: songId })) }
+      catch { body = await this.request('/lyric', () => this.api.lyric({ ...options, id: songId })) }
+    } else body = await this.request('/lyric', () => this.api.lyric({ ...options, id: songId }))
     const lrc = typeof body.lrc?.lyric === 'string' ? body.lrc.lyric : ''
     console.log('[Music] lyrics result', { songId, characters: lrc.length, instrumental: body.nolyric === true })
     const tlyric = typeof body.tlyric?.lyric === 'string' ? body.tlyric.lyric : ''
-    return { lrc, tlyric, instrumental: body.nolyric === true }
+    const yrc = typeof body.yrc?.lyric === 'string' ? body.yrc.lyric : ''
+    const ytlrc = typeof body.ytlrc?.lyric === 'string' ? body.ytlrc.lyric : ''
+    const ttml=await timed
+    return { lrc, tlyric, instrumental: body.nolyric === true, ...(yrc ? { yrc } : {}), ...(ytlrc ? { ytlrc } : {}),...(ttml?{ttml}:{}) }
   }
 
   async playbackUrl(songId: number, quality: PlaybackQuality = 'standard'): Promise<TrackPlaybackUrl> {
@@ -196,6 +245,9 @@ export class MusicService {
     const savedCookie = await this.store.read()
     if (!savedCookie) throw new MusicRequestError('请先登录网易云音乐。')
 
+    // Start the rich lyrics in parallel with audio URL resolution.
+    // Its failure is independent of playback and remains retryable from the lyric page.
+    void this.lyrics(songId).catch(() => {})
     // The API package encodes each cookie value with encodeURIComponent when
     // serializing its Cookie header. Pass the raw value here to avoid double encoding.
     const musicU = savedCookie.split(';').map(part => part.trim()).find(part => part.startsWith('MUSIC_U='))?.slice('MUSIC_U='.length)
@@ -225,7 +277,7 @@ export class MusicService {
       this.api.song_url_v1({ ...options, id: songId, level: quality }))
     const result = Array.isArray(body.data) ? body.data.find((item: { id?: unknown }) => Number(item.id) === songId) : null
     if (!result) throw new MusicRequestError('播放接口未返回这首歌曲。')
-    if (!result.url) return { url: null, message: '这首歌暂时无法播放，可能受版权、地区或会员权限限制。' }
+    if (!result.url) return { url: null, code: result.code ?? body.code, trial: Boolean(result.freeTrialInfo), message: '这首歌暂时无法播放，可能受版权、地区或会员权限限制。' }
     const url = safeMusicUrl(result.url)
     if (!url) throw new MusicRequestError('播放接口返回了不受支持的音频地址。')
     console.log('[Music] song URL result', {
@@ -235,6 +287,6 @@ export class MusicService {
       host: new URL(url).hostname
     })
     const actualQuality: PlaybackQuality = ['standard', 'exhigh', 'lossless'].includes(result.level) ? result.level : quality
-    return { url, quality: actualQuality, message: result.freeTrialInfo ? '当前账号仅可播放试听片段。' : actualQuality !== quality ? '所选音质不可用，已使用当前可用音质。' : '' }
+    return { url, quality: actualQuality, code: result.code ?? body.code, trial: Boolean(result.freeTrialInfo), message: result.freeTrialInfo ? '当前账号仅可播放试听片段。' : actualQuality !== quality ? '所选音质不可用，已使用当前可用音质。' : '' }
   }
 }
