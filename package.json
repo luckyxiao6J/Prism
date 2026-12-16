@@ -1,6 +1,6 @@
 {
   "name": "prism",
-  "version": "1.0.0",
+  "version": "1.0.6",
   "private": true,
   "description": "澄音 · Prism — Windows music player",
   "main": "./out/main/index.js",
@@ -18,7 +18,10 @@
     "test": "node scripts/test.cjs"
   },
   "dependencies": {
+    "@neteasecloudmusicapienhanced/api": "4.36.1",
+    "@yakult-green-tea/qq-music-api": "3.3.9",
     "axios": "^1.22.0",
+    "kugoumusicapi": "https://codeload.github.com/MakcRe/KuGouMusicApi/tar.gz/795b67b58a050c4411bc12dd746118f5031ebf4c",
     "NeteaseCloudMusicApi": "^4.34.1"
   },
   "devDependencies": {
@@ -30,13 +33,13 @@
     "electron": "^39.0.0",
     "electron-builder": "^26.18.0",
     "electron-vite": "^5.0.0",
-    "tailwindcss": "^4.1.0",
-    "typescript": "~5.9.3",
-    "vite": "^7.0.0",
     "lucide-react": "^0.468.0",
     "motion": "^15.0.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.0.0",
     "zustand": "^5.1.0"
   },
   "allowScripts": {
@@ -56,6 +59,10 @@
       "out/**/*",
       "package.json",
       "!node_modules/NeteaseCloudMusicApi/public/**/*",
+      "!node_modules/@neteasecloudmusicapienhanced/api/public/**/*",
+      "!node_modules/@unblockneteasemusic/server/.yarn/**/*",
+      "!**/node_modules/xml2js/lib/xml2js.bc.js",
+      "!out/renderer/assets/*.md",
       "!**/*.map",
       "!**/*.d.ts"
     ],
@@ -72,7 +79,12 @@
       ],
       "executableName": "Prism",
       "artifactName": "Prism-Setup-${version}-${arch}.${ext}",
-      "icon": "build/icon.ico"
+      "icon": "build/icon.ico",
+      "electronLanguages": [
+        "en-US",
+        "zh-CN",
+        "zh-TW"
+      ]
     },
     "nsis": {
       "oneClick": false,

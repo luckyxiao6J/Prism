@@ -1,0 +1,7 @@
+# Logo and lyrics controls
+
+The shared logo is the exact SVG provided in D:/PrismLogo/prism-equal-gradient.svg. Sidebar, welcome, splash, empty states and favicon use this source. scripts/generate-icons.cjs generates the 512px PNG and seven Windows ICO sizes (16–256px), including the installer and uninstall shortcut icon. Existing installed executables/installers have not been repackaged.
+
+Lyrics mode moves the font controls out of the lyric heading into an always visible glass capsule below the left volume slider, alongside source/queue tools. A-/A+ adjust 22–48px, the percentage resets to 32px, and the shared Zustand preference persists across songs and app restarts. Controls follow the reference: elapsed/remaining time, fine progress track, centered shuffle/previous/play/next/repeat, volume, and a small glass source/queue capsule. The lyrics column moves right using the grid gap. Functional sheets use static translucent material. Home mini-player and Cover Flow array geometry are preserved.
+
+Verification: typecheck and production build; 20 existing performance, queue and lyrics tests; actual Electron controls check at 900×620, 1280×816 and 1920×1080, including queue lane, five transport buttons, shuffle/single/list actions, one console, no heading/font controls, no horizontal lyric overflow, repeated mode switches and collapse. Screenshots use generated artwork and bilingual test lyrics; real online audio and GPU frame timing were not revalidated in this pass. See data/lyrics-cloudy-controls.json and data/cloudy-lyrics-*.png.
