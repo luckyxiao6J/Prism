@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.qq.com https://y.gtimg.cn https://*.qpic.cn https://*.qlogo.cn https://*.kugou.com https://*.kugouimg.com https://*.music.126.net https://*.music.163.com; object-src 'none'; base-uri 'none'">
+  <title>Prism 桌面歌词</title>
+</head>
+<body>
+  <main id="overlay" data-mode="island">
+    <section id="surface" aria-label="桌面歌词">
+      <img id="cover" class="island-media" alt="" width="32" height="32" referrerpolicy="no-referrer" decoding="async"/>
+      <div class="lines" id="lines" aria-live="polite"></div>
+      <span class="island-media island-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    </section>
+    <div id="controls" role="group" aria-label="桌面歌词控制" inert>
+      <div class="playback" role="group" aria-label="播放控制">
+        <button type="button" id="previous" aria-label="上一首" title="上一首" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5v10M15 5l-7 5 7 5z"/></svg></button>
+        <button type="button" id="toggle" aria-label="播放" title="播放" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path class="play-icon" d="M7 4.5l8 5.5-8 5.5z"/><path class="pause-icon" d="M7 5v10m6-10v10"/></svg></button>
+        <button type="button" id="next" aria-label="下一首" title="下一首" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 5v10M5 5l7 5-7 5z"/></svg></button>
+      </div>
+      <button type="button" id="unlock" aria-label="锁定位置" title="锁定位置" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5.5" y="9" width="9" height="7" rx="2"/><path class="lock-open" d="M7.5 9V6a2.5 2.5 0 0 1 4.6-1.4"/><path class="lock-closed" d="M7.5 9V6a2.5 2.5 0 0 1 5 0v3"/></svg></button>
+      <button type="button" id="close" aria-label="关闭桌面歌词" title="关闭桌面歌词"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 6 8 8m0-8-8 8"/></svg></button>
+    </div>
+  </main>
+  <script type="module" src="/src/desktopLyricsOverlay.ts"></script>
+</body>
+</html>
