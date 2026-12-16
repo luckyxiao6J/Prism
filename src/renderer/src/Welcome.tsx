@@ -1,5 +1,4 @@
-import { PaletteGlow } from './AlbumGlow'
-import { useDynamicThemeColor } from './useDynamicThemeColor'
+import ThemeAtmosphere from './ThemeAtmosphere'
 import { floatingGlassPanelClassName } from './glassPanel'
 import TitleBar from './TitleBar'
 import { useEffect, useId, useRef, useState } from 'react'
@@ -22,7 +21,6 @@ function DeviceFace({ platform }: { platform: MusicPlatform }) {
 }
 
 export default function Welcome({ onExplore, onConnected }: { onExplore: () => void; onConnected: (platform: MusicSource, identity: PlatformIdentity) => void }) {
-  const theme = useDynamicThemeColor()
   const [selected, setSelected] = useState<MusicPlatform | null>(null)
   const [moving, setMoving] = useState(false)
   const groupId = useId()
@@ -49,7 +47,7 @@ export default function Welcome({ onExplore, onConnected }: { onExplore: () => v
   }, [selected, moving])
   const finished = () => { setMoving(false); if (selected && !returning.current) back.current?.focus({ preventScroll: true }) }
   return <div className="darkroom-shell camera-login">
-    <div className="context-atmosphere" aria-hidden="true" data-cover={theme.cover} data-reason={theme.reason}><PaletteGlow palette={theme.palette} status={theme.status}/></div>
+    <ThemeAtmosphere/>
     <div className="camera-spotlight" aria-hidden="true" />
     <TitleBar />
     <LayoutGroup id={groupId}>
@@ -70,7 +68,7 @@ export default function Welcome({ onExplore, onConnected }: { onExplore: () => v
                   style={{ '--device-color': platform.color } as CSSProperties} transition={transition} onLayoutAnimationComplete={finished}>
                   <DeviceFace platform={platform} />
                 </motion.div>
-                <span className="device-caption">{platform.id === 'netease' ? '扫码连接' : '即将接入'}</span>
+                <span className="device-caption">{['netease','qq','kugou'].includes(platform.id) ? '扫码连接' : '即将接入'}</span>
               </motion.button>}</AnimatePresence>
             </div>)}
           </div>
@@ -79,7 +77,7 @@ export default function Welcome({ onExplore, onConnected }: { onExplore: () => v
         <AnimatePresence initial={false} mode="sync">
           {selected && <motion.section key={selected.id} className="darkroom-connection camera-connection" aria-label={selected.name + '连接'}
             initial={false} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : .16 }}>
-            <button ref={back} type="button" className="darkroom-back" onClick={close}><ArrowLeft size={17} />选择其他设备</button>
+            <button ref={back} type="button" className="darkroom-back" onClick={close}><ArrowLeft size={17} />选择其他平台</button>
             <div className="camera-hero-column">
               <motion.div className="device-chassis camera-device-card camera-hero-card" layoutId={'card-' + selected.id}
                 style={{ '--device-color': selected.color } as CSSProperties} transition={transition}
@@ -89,9 +87,9 @@ export default function Welcome({ onExplore, onConnected }: { onExplore: () => v
             </div>
             <motion.div className={'darkroom-panel '+floatingGlassPanelClassName} initial={{ opacity: 0, y: reduced ? 0 : 16 }} animate={{ opacity: 1, y: 0 }}
               transition={reduced ? { duration: 0 } : { ...cameraSpring, delay: .22 }}>
-              <p className="darkroom-eyebrow">{selected.english}</p><h1>{selected.id === 'netease' ? '连接，开始聆听。' : '好音乐，即将相遇。'}</h1>
-              <p className="darkroom-panel-description">{selected.id === 'netease' ? '打开网易云音乐 App，扫一扫。' : selected.name + '连接功能正在准备中。'}</p>
-              {selected.id === 'netease' ? <NeteaseQrLogin onSuccess={profile => onConnected('netease', { accountId: String(profile.userId), nickname: profile.nickname, avatarUrl: profile.avatarUrl })} /> : <div className="darkroom-unavailable"><PlatformMark id={selected.id} /><p>敬请期待</p><button type="button" onClick={close}>返回选择设备</button></div>}
+              <p className="darkroom-eyebrow">{selected.english}</p><h1>{['netease','qq','kugou'].includes(selected.id) ? '连接，开始聆听。' : '好音乐，即将相遇。'}</h1>
+              <p className="darkroom-panel-description">{['netease','qq','kugou'].includes(selected.id) ? '打开'+selected.name+' App，扫一扫。' : selected.name + '连接功能正在准备中。'}</p>
+              {['netease','qq','kugou'].includes(selected.id) ? <NeteaseQrLogin key={selected.id} platform={selected.id as 'netease'|'qq'|'kugou'} onSuccess={identity=>onConnected(selected.id,identity)} /> : <div className="darkroom-unavailable"><PlatformMark id={selected.id} /><p>敬请期待</p><button type="button" onClick={close}>选择其他平台</button></div>}
             </motion.div>
           </motion.section>}
         </AnimatePresence>

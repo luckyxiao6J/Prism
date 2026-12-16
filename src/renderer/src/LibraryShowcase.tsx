@@ -32,8 +32,7 @@ export default function LibraryShowcase({profile,account,view,onOpen,onConnect}:
       if(!result.data.length)throw new Error('这个歌单还没有歌曲。')
       await usePlayerStore.getState().playFromQueue(result.data,0)
       if(request!==ticket.current)return
-      const problem=usePlayerStore.getState().playbackError
-      if(problem)setError(problem)
+
     }catch(cause){if(request===ticket.current)setError(cause instanceof Error?cause.message:'暂时无法播放，请重试。')}
     finally{if(request===ticket.current)setLoading(null)}
   }

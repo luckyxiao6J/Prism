@@ -2,7 +2,7 @@ import { memo, useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { ListMusic, Music2, Volume2 } from 'lucide-react'
 import type { PlaylistTrack } from '../../shared/auth'
 
-const ROW_HEIGHT = 64, OVERSCAN = 4, VIRTUAL_THRESHOLD = 80
+const ROW_HEIGHT = 64, OVERSCAN = 4, VIRTUAL_THRESHOLD = 24
 const QueueRow = memo(function QueueRow({ track, position, currentIndex, total, virtual, onPlay, onFocus, onNavigate }: {
  track: PlaylistTrack; position: number; currentIndex: number; total: number; virtual: boolean
  onPlay: (index: number, direction?: -1 | 1) => Promise<void>; onFocus: (index: number) => void; onNavigate: (index: number) => void

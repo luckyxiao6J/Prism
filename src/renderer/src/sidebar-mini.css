@@ -1,0 +1,33 @@
+/* Sidebar allocation includes the same 16px island margins in both states. */
+.app-shell .sidebar-slot>.sidebar.glass { width:calc(100% - 32px); min-width:0; }
+.sidebar-expanded-content { display:flex; flex-direction:column; flex:1; min-height:0; min-width:0; width:100%; }
+.sidebar-expanded-content>.sidebar-library-scroll { flex:1 1 0; min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; }
+.app-shell.sidebar-collapsed .sidebar-slot>.sidebar.glass { padding:18px 8px; }
+.sidebar-mini { display:flex; flex:1; flex-direction:column; align-items:center; width:100%; min-height:0; }
+.sidebar-mini-brand { display:flex; flex-direction:column; align-items:center; gap:14px; }
+.sidebar-mini-brand img { flex:none; }
+.sidebar-mini-nav { display:flex; flex-direction:column; gap:10px; margin-top:24px; }
+.mini-nav-button { width:44px; height:44px; display:grid; place-items:center; color:var(--theme-muted); border-radius:13px; position:relative; }
+.mini-nav-button.is-selected { background:color-mix(in srgb,var(--theme-accent) 12%,transparent); color:var(--theme-text); }
+.mini-nav-button:hover { opacity:.8; }
+.mini-settings { margin-top:10px; flex:none; }
+.sidebar-mini-account { margin-top:auto; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; flex:none; border:1px solid var(--glass-edge); overflow:hidden; }
+.sidebar-mini-account .account-avatar,.sidebar-mini-account .wallet-avatar-fallback { width:34px; height:34px; border-radius:50%; object-fit:cover; }
+.mini-rail-tooltip { position:fixed; left:96px; transform:translateY(-50%); z-index:100; pointer-events:none; padding:7px 11px; border:1px solid var(--glass-edge); border-radius:9px; background:var(--theme-panel); color:var(--theme-text); font-size:12px; box-shadow:0 4px 14px #0003; }
+.app-shell.is-player-open .mini-rail-tooltip { display:none; }
+/* Glass belongs to the individual account cards. The wrapper has no material. */
+.sidebar .account-wallet { border:0; border-radius:0; background:transparent; box-shadow:none; }
+
+.appearance-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
+/* The scene fades out with its content. Its root must never paint an opaque
+   flat palette over the library during the cover's return flight. */
+.now-playing-dialog>.player-spatial-surface { background:transparent!important; }
+.now-playing-dialog .now-playing-backdrop { position:absolute; }
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+ .sidebar .account-wallet { background:transparent; }
+}
+
+.sidebar-expanded-content .sidebar-brand { min-width:0; gap:10px; padding-inline:8px; }
+.sidebar-expanded-content .sidebar-brand>div { min-width:0; flex:1; overflow:hidden; }
+.sidebar-expanded-content .sidebar-brand>img,.sidebar-expanded-content .sidebar-brand>.sidebar-toggle { flex-shrink:0; }
+.sidebar-expanded-content .sidebar-brand>.sidebar-toggle { position:relative; right:auto; top:auto; }

@@ -1,8 +1,15 @@
 import { create } from 'zustand'
+import { resolveRecommendation, loadUnavailableRecommendations, recommendationAccountKey, saveUnavailableRecommendations } from './recommendationPlayback.ts'
+import { useConnectionStore } from './useConnectionStore.ts'
+import { trackKey } from '../../shared/track-ref.ts'
 import { listQueueFrom, shuffleQueueFromCurrent, type PlayMode } from './queueOrder.ts'
 import type { PlaylistTrack, PlaybackQuality } from '../../shared/auth'
 
 export interface PlayerSong {
+  recommendation?: boolean
+  trial?: boolean
+  playbackRef?: PlaylistTrack['ref']
+  ref?:PlaylistTrack['ref']
   availableSources?: PlaylistTrack['availableSources']
   resumeAt?: number
   id: number
@@ -14,7 +21,8 @@ export interface PlayerSong {
 
 interface PlayerState {
   quality: PlaybackQuality
-  currentSource: 'netease'
+  unavailableRecommendations: readonly string[]
+  currentSource: 'netease'|'qq'|'kugou'
   setQuality: (quality: PlaybackQuality) => Promise<void>
   clearQueue: () => void
   originalQueue: PlaylistTrack[]
@@ -48,6 +56,7 @@ interface PlayerState {
   playPrev: () => Promise<void>
   playAtIndex: (index: number, direction?: 1 | -1) => Promise<void>
   handleEnded: () => Promise<void>
+  prepareSmartNext: () => Promise<{ song:PlayerSong; valid:() => boolean; commit:(time:number,duration:number)=>boolean } | undefined>
   setVolume: (volume: number) => void
   toggleMute: () => void
   setPlayMode: (mode: PlayMode) => void
@@ -63,16 +72,42 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
   async function playAt(queue: PlaylistTrack[], index: number, direction: 1 | -1 = 1, originalQueue?: PlaylistTrack[]): Promise<void> {
     if (!queue.length || !Number.isInteger(index) || index < 0 || index >= queue.length) return
     const ticket = ++requestId
-    const track = queue[index]
+    let track = queue[index]
     set({ ...(originalQueue ? { originalQueue } : {}), playQueue: queue, currentIndex: index, playbackSequence: get().playbackSequence + 1,
-      transitionDirection: direction, currentSong: { ...track, url: '' },
+      transitionDirection: direction, currentSource:track.ref?.platform||'netease',currentSong: { ...track, url: '' },
       hasScrobbled: false, currentTime: 0, duration: 0, isPlaying: false, isLoading: true, playbackError: '' })
+    if (track.recommendation) {
+      const account = useConnectionStore.getState()
+      const accountKey = recommendationAccountKey(account.accounts)
+      const quality = get().quality
+      let skipped = false
+      const unavailableMessage = '这首歌在当前账号需要 VIP，暂无可用音源'
+      for (let offset = 0; offset < queue.length; offset++) {
+        const nextIndex = (index + offset) % queue.length
+        track = queue[nextIndex]
+        const result = await resolveRecommendation(track, account, quality, window.musicAuth, () => ticket === requestId)
+        if (ticket !== requestId) return
+        const key = accountKey + '|' + trackKey(track)
+        const marked = get().unavailableRecommendations
+        if (result) {
+          if (marked.includes(key)) set({ unavailableRecommendations: saveUnavailableRecommendations(marked.filter(value => value !== key)) })
+          set({ currentIndex:nextIndex, currentSong:{ ...track, recommendation:true, playbackRef:result.ref, trial:result.data.trial, url:result.data.url! },
+            currentSource:result.ref.platform, isPlaying:true, isLoading:false, playbackError:skipped ? unavailableMessage : result.data.message })
+          return
+        }
+        if (!skipped) set({ playbackError:unavailableMessage })
+        skipped = true
+        if (!marked.includes(key)) set({ unavailableRecommendations: saveUnavailableRecommendations([...marked, key]) })
+      }
+      set({ isPlaying:false, isLoading:false, playbackError:unavailableMessage })
+      return
+    }
     try {
-      const result = await window.musicAuth.getSongUrl(track.id, get().quality)
+      const result = await (track.ref&&track.ref.platform!=='netease'?window.musicAuth.externalUrl(track.ref):window.musicAuth.getSongUrl(track.id,get().quality))
       if (ticket !== requestId) return
       if (!result.ok) throw new Error(result.error)
       if (!result.data.url) throw new Error(result.data.message || '这首歌暂时无法播放，请尝试下一首。')
-      set({ currentSong: { ...track, url: result.data.url }, isPlaying: true,
+      set({ currentSong: { ...track, trial:result.data.trial, url: result.data.url }, isPlaying: true,
         quality: result.data.quality || get().quality, isLoading: false, playbackError: result.data.message || '' })
     } catch (error) {
       if (ticket !== requestId) return
@@ -82,7 +117,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
   }
   return {
   quality: 'standard', currentSource: 'netease',
-  clearQueue: () => { lastShuffle = []; set({ originalQueue: [], playQueue: [], currentIndex: -1 }) },
+  unavailableRecommendations: loadUnavailableRecommendations(),
+  clearQueue: () => { if (get().isLoading) { requestId++; set({ isLoading:false }) } lastShuffle = []; set({ originalQueue: [], playQueue: [], currentIndex: -1 }) },
   setQuality: async quality => {
     if (!['standard', 'exhigh', 'lossless'].includes(quality) || get().isLoading || quality === get().quality) return
     const song = get().currentSong
@@ -90,12 +126,13 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
     const ticket = ++requestId
     set({ isLoading: true, playbackError: '' })
     try {
-      const result = await window.musicAuth.getSongUrl(song.id, quality)
+      const ref = song.playbackRef ?? song.ref
+      const result = await (ref&&ref.platform!=='netease'?window.musicAuth.externalUrl(ref):window.musicAuth.getSongUrl(ref?.trackId ?? song.id,quality))
       if (ticket !== requestId) return
       if (!result.ok) throw new Error(result.error)
       if (!result.data.url) throw new Error(result.data.message || '此音质暂不可用，继续播放原音质。')
       const state = get()
-      set({ quality: result.data.quality || quality, currentSong: { ...song, url: result.data.url, resumeAt: state.currentTime }, playbackSequence: state.playbackSequence + 1, isLoading: false, playbackError: result.data.message || '' })
+      set({ quality: result.data.quality || quality, currentSong: { ...song, url: result.data.url, trial:result.data.trial, resumeAt: state.currentTime }, playbackSequence: state.playbackSequence + 1, isLoading: false, playbackError: result.data.message || '' })
     } catch (error) { if (ticket === requestId) set({ isLoading: false, playbackError: error instanceof Error ? error.message : '切换音质失败，继续播放原音质。' }) }
   },
   originalQueue: [],
@@ -117,11 +154,15 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
   hasScrobbled: false,
   scrobble: async (time, songId, sequence) => {
     const state = get()
+    const playbackRef = state.currentSong?.playbackRef ?? state.currentSong?.ref
+    if (state.currentSong?.trial || (playbackRef && playbackRef.platform !== 'netease')) return
     if (!Number.isFinite(time) || time < 30 || state.hasScrobbled || !state.currentSong?.url || state.currentSong.id !== songId || state.playbackSequence !== sequence) return
     // Lock synchronously before IPC; rejection must not create a request storm.
     set({ hasScrobbled: true })
     try {
-      const result = await window.musicAuth.scrobble(songId, Math.floor(time))
+      console.log('[Scrobble] IPC invoke', { songId, time: Math.floor(time), sequence })
+      const result = await window.musicAuth.scrobble(playbackRef?.trackId ?? songId, Math.floor(time))
+      console.log('[Scrobble] IPC result', result)
       if (!result.ok) console.warn('[Scrobble]', result.error)
     } catch { console.warn('[Scrobble] 主进程请求失败，本次播放不重复提交。') }
   },
@@ -177,6 +218,46 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
   playPrev: () => {
     const { playQueue, currentIndex } = get()
     return playQueue.length ? playAt(playQueue, (currentIndex - 1 + playQueue.length) % playQueue.length, -1) : Promise.resolve()
+  },
+  prepareSmartNext: async () => {
+    const { playQueue, currentIndex, currentSong, playbackSequence, quality } = get()
+    if (!currentSong?.url || currentSong.trial || playQueue.length < 2 || currentIndex < 0) return
+    const index = (currentIndex + 1) % playQueue.length
+    const next = playQueue[index]
+    if (trackKey(next) === trackKey(currentSong)) return
+    const current = playQueue[currentIndex]
+    if (current?.album && current.album === next.album && current.artists === next.artists) return
+    const ticket = requestId
+    const account = useConnectionStore.getState()
+    const valid = () => {
+      const state = get()
+      return ticket === requestId && state.playbackSequence === playbackSequence && state.currentSong === currentSong &&
+        state.playQueue === playQueue && state.currentIndex === currentIndex && state.isPlaying && !state.isLoading &&
+        state.playMode !== 'single' && state.quality === quality && useConnectionStore.getState().revision === account.revision
+    }
+    let song: PlayerSong
+    try {
+      if (next.recommendation) {
+        const resolved = await resolveRecommendation(next, account, quality, window.musicAuth, valid)
+        if (!resolved?.data.url || resolved.data.trial) return
+        song = { ...next, playbackRef:resolved.ref, url:resolved.data.url }
+      } else {
+        const ref = next.ref
+        const response = await (ref && ref.platform !== 'netease'
+          ? window.musicAuth.externalUrl(ref) : window.musicAuth.getSongUrl(ref?.trackId ?? next.id, quality))
+        if (!response.ok || !response.data.url || response.data.trial) return
+        song = { ...next, url:response.data.url }
+      }
+    } catch { return }
+    if (!valid()) return
+    return { song, valid, commit(time,duration) {
+      if (!valid()) return false
+      requestId++
+      set({ currentSong:song, currentIndex:index, playbackSequence:playbackSequence+1, transitionDirection:1,
+        currentSource:song.playbackRef?.platform ?? song.ref?.platform ?? 'netease',
+        currentTime:time, duration, isPlaying:true, isLoading:false, hasScrobbled:false, playbackError:'' })
+      return true
+    } }
   },
   handleEnded: () => {
     const state = get()

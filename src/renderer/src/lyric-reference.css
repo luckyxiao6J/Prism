@@ -1,0 +1,52 @@
+/* True word timestamps drive one local fill mask and gentle lift. No font reflow. */
+.lyric-timed-text { display:block; }
+.lyric-karaoke-word { position:relative; }
+.lyric-word-motion { display:block; position:relative; transform-origin:50% 80%; }
+/* Reserve a fixed gap before timing starts; the swell never changes word wrapping. */
+.lyric-word-size { padding-inline:.025em; }
+.lyric-word-motion,.lyric-ink { margin-inline:.025em; }
+/* Distant rows reserve exactly the same glyph widths without three DOM nodes
+   per word. Their ink keeps the same weight; entering the active region reuses
+   those dimensions, so the scroll anchor does not depend on virtualization. */
+.lyric-reserved-word { display:inline-grid; position:relative; max-width:100%; vertical-align:baseline; white-space:pre-wrap; overflow-wrap:anywhere; font-weight:750; color:transparent; padding-inline:.025em; }
+.lyric-reserved-word::after { content:attr(data-text); position:absolute; inset:0 .025em; white-space:pre-wrap; overflow-wrap:anywhere; font-weight:650; color:#fff; }
+.lyric-word-base { color:#fff; }
+.lyric-emphasis .lyric-word-base { opacity:.4; }
+.lyric-word-fill { position:absolute; inset:0; color:#fff; clip-path:inset(0 100% 0 0); pointer-events:none; }
+.now-playing-dialog .lyric-line[data-distance-tier=near] .lyric-focus-blur { filter:blur(2px)!important; }
+.now-playing-dialog .lyric-line[data-distance-tier=middle] .lyric-focus-blur { filter:blur(3px)!important; }
+.now-playing-dialog .lyric-line[data-distance-tier=far] .lyric-focus-blur { filter:blur(4px)!important; }
+.now-playing-dialog .lyric-line[data-past=true] .lyric-focus-blur { filter:blur(3px)!important; }
+/* One persistent column animates measured bounds. No nested layout projection. */
+.player-lyrics-slot { position:relative; grid-column:2; grid-row:1/-1; height:100%; min-width:0; pointer-events:none; }
+.now-playing-dialog .now-playing-surface .lyrics-live-column { position:absolute; inset:0 auto auto 0; max-height:none; min-width:0; }
+.now-playing-dialog .lyrics-track { width:min(100%,calc(var(--lyric-font-size,28px) * 12.6 + 16px)); margin-inline:auto; }
+.now-playing-dialog .lyric-line { width:calc((100% - 16px) / 1.045); margin-bottom:22px; line-height:1.32; }
+.now-playing-dialog .lyric-original { font-weight:650; }
+.now-playing-dialog .lyric-emphasis .lyric-original { font-weight:750; }
+.lyric-background { display:block; width:fit-content; max-width:100%; margin-top:6px; font-size:.72em; font-weight:600; line-height:1.35; transform-origin:left center; }
+.lyric-background-translation { display:block; margin-top:3px; font-size:.85em; font-weight:400; opacity:.75; }
+.now-playing-dialog .lyric-line .lyric-translation,.now-playing-dialog .lyric-line.lyric-emphasis .lyric-translation { color:#fff; }
+.now-playing-dialog .lyrics-viewport { mask-image:linear-gradient(transparent,#000 7%,#000 86%,transparent); -webkit-mask-image:linear-gradient(transparent,#000 7%,#000 86%,transparent); }
+.now-playing-dialog .lyrics-viewport { contain:layout paint; isolation:isolate; }
+.now-playing-dialog .lyric-original,.now-playing-dialog .lyric-line .lyric-translation { width:fit-content; max-width:100%; text-align:left; transform-origin:left center; }
+.player-left-wing .empty-queue-cover { width:100%; height:100%; }
+@media(prefers-contrast:more),(forced-colors:active) {
+ .lyric-word-base { color:inherit; }
+ .lyric-word-fill { color:Highlight; }
+}
+
+/* Alignment moves the whole phrase, keeping wrapped lines on the same edge. */
+.now-playing-dialog .lyrics-track { container-type:inline-size; }
+
+/* Explicit TTML voices retain their own paragraph edge inside the centered reading block. */
+.now-playing-dialog .lyrics-layout .lyric-line[data-alignment=left] :is(.lyric-original,.lyric-translation,.lyric-background) { text-align:left; }
+.now-playing-dialog .lyrics-layout .lyric-line[data-alignment=right] :is(.lyric-original,.lyric-translation,.lyric-background) { text-align:right; }
+
+.lyrics-scroller{position:relative}
+.lyrics-resume{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:4;padding:7px 14px;font-size:12px;border:1px solid #ffffff25;border-radius:20px;background:#24242be8;color:#e9e9ee;box-shadow:0 3px 12px #0002}
+.lyrics-resume{isolation:isolate}
+.lyrics-resume::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#373740;opacity:0}
+.lyrics-resume:is(:hover,:focus-visible)::before{opacity:1}
+
+.now-playing-dialog .lyric-scrollbar{display:block;right:0;width:18px;z-index:3}

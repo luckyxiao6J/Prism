@@ -26,7 +26,7 @@
 .library-content .library-atmosphere .album-ambient-glow { opacity:.23; filter:saturate(.45) brightness(.7); }
 .app-shell .titlebar { background:#202022; }
 /* Lyric mode: artwork, title and transport on the left; large lyrics on the right. */
-.lyrics-layout .night-album { --cover-size:min(30vh,310px); top:50%; margin-top:calc((var(--cover-size) + 250px) / -2); }
+.lyrics-layout .night-album { top:50%; margin-top:calc((var(--cover-size) + 250px) / -2); }
 .lyrics-layout .night-album .now-playing-metadata { margin-top:24px; text-align:center; }
 .lyrics-layout .night-lyrics { left:51%; right:5%; top:5%; bottom:6%; }
 .lyrics-left-controls { width:max(100%,300px); position:relative; left:50%; transform:translateX(-50%); margin-top:20px; }
@@ -38,8 +38,8 @@
 .lyrics-left-controls .playing-volume { width:100%; justify-content:center; }
 .lyrics-left-controls .playing-volume input { flex:1; width:auto; max-width:240px; }
 .lyrics-left-controls .transport-play { width:40px; height:40px; }
-@media(max-width:1000px) { .camera-connection { gap:32px; } .camera-login .camera-device-card { padding:16px; gap:12px; } .camera-device-label { font-size:11px; gap:4px; } .lyrics-left-controls { width:max(100%,260px); } .lyrics-layout .night-album { --cover-size:min(29vh,270px); } }
-@media(max-height:700px) { .camera-overview .darkroom-intro { margin-bottom:24px; } .lyrics-layout .night-album { --cover-size:200px; margin-top:-220px; } .lyrics-layout .night-album .now-playing-metadata { margin-top:16px; } .lyrics-left-controls { margin-top:12px; } }
+@media(max-width:1000px) { .camera-connection { gap:32px; } .camera-login .camera-device-card { padding:16px; gap:12px; } .camera-device-label { font-size:11px; gap:4px; } .lyrics-left-controls { width:max(100%,260px); } .lyrics-layout .night-album { } }
+@media(max-height:700px) { .camera-overview .darkroom-intro { margin-bottom:24px; } .lyrics-layout .night-album {  margin-top:-220px; } .lyrics-layout .night-album .now-playing-metadata { margin-top:16px; } .lyrics-left-controls { margin-top:12px; } }
 /* A fixed light cone gives the room direction without blurred moving surfaces. */
 .camera-login { background:radial-gradient(ellipse 75% 32% at 50% 76%,#252529 0%,#121214 65%,#09090b 100%); }
 .camera-spotlight { inset:46px 0 0; background:none; overflow:hidden; }

@@ -2,7 +2,7 @@ import SearchCatalogLists from './SearchCatalogLists'
 import { addSongsToPlaylist } from './addSongsToPlaylist'
 import type { SearchCatalogResult, SearchPlaylist, SearchArtist } from '../../shared/catalog'
 import type { PlaylistSummary } from '../../shared/auth'
-import { glassPanelClassName, floatingGlassPanelClassName } from './glassPanel'
+import { floatingGlassPanelClassName } from './glassPanel'
 import { AnimatePresence, motion } from 'motion/react'
 import AddToPlaylistMenu from './AddToPlaylistMenu'
 import type { PlaylistDestination, PlaylistMenuContext } from './AddToPlaylistMenu'
@@ -11,13 +11,12 @@ import PlatformBadge from './PlatformBadge'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
-import { MoreHorizontal, Plus, Search, X, Music2, ArrowUpRight } from 'lucide-react'
+import { MoreHorizontal, Plus, Music2, ArrowUpRight } from 'lucide-react'
 import { buildSearchResults, sourceOrder } from '../../shared/search'
 import type { MergedSong, MusicSource } from '../../shared/search'
 import { usePlayerStore } from './usePlayerStore'
 import { useSearchHistoryStore } from './useSearchHistoryStore'
 const names: Record<MusicSource, string> = { netease: '网易云音乐', qq: 'QQ 音乐', kugou: '酷狗音乐', spotify: 'Spotify', apple: 'Apple Music' }
-const glassInput = glassPanelClassName + ' rounded-xl'
 const glassMenu = floatingGlassPanelClassName + ' rounded-2xl'
 function SourceMenu({ song, anchor, onClose, onChoose }: { song: MergedSong; anchor: HTMLElement; onClose: () => void; onChoose: (source: MusicSource) => void }) {
   const panel = useRef<HTMLDivElement>(null)
@@ -46,21 +45,20 @@ function SearchRow({ song, onChoose, onAdd, destinations, selecting, selected, d
 }
 const tabs = [{id:'songs',label:'单曲'},{id:'playlists',label:'歌单'},{id:'artists',label:'歌手'}] as const
 type SearchTab = typeof tabs[number]['id']
-export default function SearchPage({onCloudRefresh,onOpenPlaylist,...destinations}:PlaylistMenuContext & {onCloudRefresh?:()=>void;onOpenPlaylist?:(playlist:PlaylistSummary)=>void}) {
-  const [query,setQuery]=useState(''),[tab,setTab]=useState<SearchTab>('songs'),[rows,setRows]=useState<MergedSong[]>([]),[catalog,setCatalog]=useState<SearchCatalogResult|null>(null)
-  const [loading,setLoading]=useState(false),[error,setError]=useState(''),[retry,setRetry]=useState(0),[toast,setToast]=useState(''),[focused,setFocused]=useState(false)
+export default function SearchPage({query,requestId,onBusyChange,onCloudRefresh,onOpenPlaylist,...destinations}:PlaylistMenuContext & {query:string;requestId:number;onBusyChange:(busy:boolean)=>void;onCloudRefresh?:()=>void;onOpenPlaylist?:(playlist:PlaylistSummary)=>void}) {
+  const [tab,setTab]=useState<SearchTab>('songs'),[rows,setRows]=useState<MergedSong[]>([]),[catalog,setCatalog]=useState<SearchCatalogResult|null>(null)
+  const [loading,setLoading]=useState(false),[error,setError]=useState(''),[retry,setRetry]=useState(0),[toast,setToast]=useState('')
   const [selecting,setSelecting]=useState(false),[selected,setSelected]=useState<Set<string>>(new Set()),[bulkMenu,setBulkMenu]=useState(false),[batchBusy,setBatchBusy]=useState(false)
   const batchLock=useRef(false),bulkAnchor=useRef<HTMLButtonElement>(null),closeBulk=useRef(()=>setBulkMenu(false)).current
-  const history=useSearchHistoryStore(state=>state.searchHistory),addSearch=useSearchHistoryStore(state=>state.addSearch),clearHistory=useSearchHistoryStore(state=>state.clearHistory)
-  const immediate=useRef(false),toastTimer=useRef<ReturnType<typeof setTimeout>|null>(null),alive=useRef(true)
+  const addSearch=useSearchHistoryStore(state=>state.addSearch)
+  const toastTimer=useRef<ReturnType<typeof setTimeout>|null>(null),alive=useRef(true)
   useEffect(()=>{alive.current=true;return()=>{alive.current=false;if(toastTimer.current)clearTimeout(toastTimer.current)}},[])
   const notify=(text:string)=>{if(!alive.current)return;if(toastTimer.current)clearTimeout(toastTimer.current);setToast(text);toastTimer.current=setTimeout(()=>setToast(''),5000)}
   const clearSelection=()=>{setSelected(new Set());setSelecting(false);setBulkMenu(false)}
-  const submit=(value:string)=>{if(!value.trim()||batchLock.current)return;addSearch(value);immediate.current=true;setQuery(value);setRetry(v=>v+1)}
+  useEffect(()=>{onBusyChange(batchBusy);return()=>onBusyChange(false)},[batchBusy,onBusyChange])
   useEffect(()=>{
     let cancelled=false
     setRows([]);setCatalog(null);setError('');setLoading(!!query.trim());clearSelection()
-    const delay=immediate.current?0:300;immediate.current=false
     const timer=setTimeout(async()=>{
       if(!query.trim())return
       try{
@@ -68,9 +66,9 @@ export default function SearchPage({onCloudRefresh,onOpenPlaylist,...destination
         else{const type=tab==='playlists'?1000:100,result=await window.musicAuth.searchCatalog(query.trim(),type);if(cancelled)return;if(!result.ok)throw new Error(result.error);if(result.data.type!==type)throw new Error('搜索结果分类不一致，请重试。');setCatalog(result.data)}
       }catch(reason){if(!cancelled)setError(reason instanceof Error?reason.message:'搜索失败，请重试。')}
       finally{if(!cancelled)setLoading(false)}
-    },delay)
+    },0)
     return()=>{cancelled=true;clearTimeout(timer)}
-  },[query,tab,retry])
+  },[query,tab,retry,requestId])
   const selectedSongs=rows.filter(song=>selected.has(song.key))
   const toggle=(key:string)=>{if(batchLock.current)return;setSelected(old=>{const next=new Set(old);next.has(key)?next.delete(key):next.add(key);return next})}
   const bulkAdd=async(target:PlaylistDestination)=>{
@@ -115,20 +113,19 @@ export default function SearchPage({onCloudRefresh,onOpenPlaylist,...destination
     if (selected.demo) { notify(names[source] + ' 音源尚未接入，当前为演示数据。'); return }
     const queue = rows.flatMap(row => row.availableSources.netease ? [{ ...row.availableSources.netease.track, availableSources: row.availableSources }] : [])
     await usePlayerStore.getState().playFromQueue(queue, queue.findIndex(track => track.id === selected.track.id))
-    const failure = usePlayerStore.getState().playbackError; if (failure) notify(failure)
+
   }
   const openPlaylist=(item:SearchPlaylist)=>{addSearch(query);onOpenPlaylist?.({id:item.id,name:item.name,trackCount:item.trackCount,isLiked:false,cover:item.cover})}
   const openArtist=async(item:SearchArtist)=>{addSearch(query);try{const result=await window.musicAuth.openNeteaseArtist(item.id);if(!result.ok)notify(result.error)}catch{notify('打开歌手页面失败，请稍后重试。')}}
   const total=tab==='songs'?rows.length:catalog?.type===1000?catalog.playlists.length:catalog?.type===100?catalog.artists.length:0
-  return <section className="search-page" aria-label="多平台音乐搜索" onFocusCapture={()=>setFocused(true)} onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node))setFocused(false)}}>
-    <div className={'search-input-shell '+glassInput}><Search size={16} strokeWidth={1.6}/><label className="sr-only" htmlFor="music-search">搜索歌曲、歌单或歌手</label><input autoFocus id="music-search" type="search" autoComplete="off" maxLength={120} placeholder="搜索歌曲、歌手、歌单" disabled={batchBusy} value={query} onKeyDown={event=>{if(event.key==='Enter'&&!event.nativeEvent.isComposing){event.preventDefault();submit(query)}}} onChange={event=>setQuery(event.target.value)}/>{query&&<button type="button" aria-label="清空搜索" disabled={batchBusy} onClick={()=>setQuery('')}><X size={16}/></button>}</div>
+  return <section className="search-page" aria-label="多平台音乐搜索">
+    <p className="search-query-summary">搜索 · {loading?'正在查找…':error?'暂时无法获取结果':'找到 '+total+' 个'+(tab==='songs'?'单曲':tab==='playlists'?'歌单':'歌手')}</p>
     <div className="search-tabs" role="tablist" aria-label="搜索分类" onKeyDown={event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)||batchBusy)return;event.preventDefault();const index=tabs.findIndex(item=>item.id===tab),next=event.key==='Home'?0:event.key==='End'?2:(index+(event.key==='ArrowLeft'?-1:1)+3)%3;setTab(tabs[next].id);event.currentTarget.querySelectorAll<HTMLButtonElement>('button')[next]?.focus()}}>{tabs.map(item=><button key={item.id} id={'search-tab-'+item.id} type="button" role="tab" aria-selected={tab===item.id} aria-controls="search-results-panel" tabIndex={tab===item.id?0:-1} disabled={batchBusy} onClick={()=>setTab(item.id)}>{item.label}</button>)}</div>
-    {focused&&!query.trim()&&history.length>0&&<div className="search-history"><div className="search-history-heading"><span>最近搜索</span><button type="button" onClick={clearHistory}>清除历史</button></div><div className="search-history-chips">{history.map(item=><button type="button" key={item} className={glassPanelClassName} onClick={()=>submit(item)}>{item}</button>)}</div></div>}
     <p className="search-explanation">{tab==='songs'?'网易云实时搜索 · QQ / 酷狗 / Spotify / Apple Music 为合并演示数据':tab==='playlists'?'网易云歌单搜索':'网易云歌手搜索'}</p>
     <AnimatePresence>{selectedSongs.length>0&&<motion.div className={'search-bulk-toolbar '+floatingGlassPanelClassName} initial={{opacity:0,y:-6}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-4}} transition={{duration:.16}} role="group" aria-label="批量操作"><span role="status">{batchBusy?'正在添加…':'已选 '+selectedSongs.length+' 首'}</span><button ref={bulkAnchor} type="button" disabled={batchBusy} aria-haspopup="menu" aria-expanded={bulkMenu} onClick={()=>setBulkMenu(v=>!v)}>全部添加到歌单</button><button type="button" disabled={batchBusy} onClick={clearSelection}>取消选择</button></motion.div>}</AnimatePresence>
     <AnimatePresence>{bulkMenu&&selectedSongs.length>0&&bulkAnchor.current&&<AddToPlaylistMenu key="bulk-add" anchor={bulkAnchor.current} onClose={closeBulk} onAdd={bulkAdd} {...destinations}/>}</AnimatePresence>
     <div id="search-results-panel" className="search-results" role="tabpanel" aria-labelledby={'search-tab-'+tab} aria-busy={loading}>
-      {loading?<p role="status" className="search-empty">正在搜索…</p>:error?<div role="alert" className="search-empty">{error}<button onClick={()=>setRetry(v=>v+1)}>重新搜索</button></div>:!query.trim()?<p className="search-empty">输入关键词，连接你的音乐世界。</p>:<><p role="status" className="search-result-count">{total} 个{tab==='songs'?'合并结果':tab==='playlists'?'歌单':'歌手'}</p>
+      {loading?<p role="status" className="search-empty">正在搜索…</p>:error?<div role="alert" className="search-empty">{error}<button onClick={()=>setRetry(v=>v+1)}>重新搜索</button></div>:!query.trim()?<p className="search-empty">输入关键词，连接你的音乐世界。</p>:<>
       {tab==='songs'?<><div className="search-selection-controls"><label><input type="checkbox" aria-label="多选" checked={selecting} disabled={batchBusy||!rows.length} onChange={event=>{setSelecting(event.target.checked);setSelected(new Set());setBulkMenu(false)}}/>多选</label></div><div className="search-song-list" data-selecting={selecting}>
       <div className="search-list-header">{selecting&&<input type="checkbox" aria-label="全选当前单曲" checked={rows.length>0&&selectedSongs.length===rows.length} ref={node=>{if(node)node.indeterminate=selectedSongs.length>0&&selectedSongs.length<rows.length}} disabled={batchBusy||!rows.length} onChange={event=>setSelected(event.target.checked?new Set(rows.map(song=>song.key)):new Set())}/>}<span>歌曲 / 歌手</span><span className="search-album">专辑</span><span>音源</span><span className="search-duration">时长</span><span className="search-actions-label">添加</span><span className="search-actions-label">更多</span></div>
       {rows.map(song=><SearchRow key={song.key} song={song} onChoose={choose} onAdd={addToPlaylist} destinations={destinations} selecting={selecting} selected={selected.has(song.key)} disabled={batchBusy} onSelect={()=>toggle(song.key)}/>)}</div></>:catalog&&total>0?<SearchCatalogLists result={catalog} onPlaylist={openPlaylist} onArtist={item=>void openArtist(item)}/>:<p className="search-empty">暂无相关结果，试试其他关键词。</p>}</>}

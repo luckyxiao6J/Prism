@@ -1,8 +1,10 @@
 export const walletSpring = { type: 'spring' as const, stiffness: 260, damping: 34, mass: 1, restDelta: .1, restSpeed: .1 }
-// Twenty-four pixels reserve the ten-pixel hover lift and the bottom shadow.
+export const walletFanTransition = { type:'tween' as const, duration:.28, ease:[.22, 1, .36, 1] as const }
+// The front card stays full height. Rear cards reveal their identity area.
 export function getWalletLayout(count: number, expanded: boolean, cardHeight: number, budget: number) {
-  if (!count) return { height: 0, step: 0 }
-  const space = Math.max(0, budget - cardHeight - 24)
-  const step = count === 1 ? 0 : expanded ? Math.max(0, Math.min(cardHeight + 10, space / (count - 1))) : Math.min(5, space / (count - 1))
-  return { height: cardHeight + 24 + step * (count - 1), step }
+  const edges = Math.min(3, Math.max(0, count - 1))
+  if (!count) return { height: 0, step: 0, edges }
+  const step = expanded ? Math.min(cardHeight, 52) : 9
+  const naturalHeight = expanded ? cardHeight + (count - 1) * step + 12 : cardHeight + edges * 9 + 12
+  return { height: Math.min(naturalHeight, Math.max(cardHeight + 12, budget)), step, edges }
 }

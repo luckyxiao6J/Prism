@@ -35,6 +35,7 @@ import './playerbar-layout.css'
 import './player-transitions.css'
 import './library-upgrade.css'
 import './explore-home.css'
+import './discovery.css'
 import './platform-account.css'
 
 import './player-breathing.css'
@@ -50,3 +51,14 @@ import './window-surface-polish.css'
 
 // Material profiles load once, after component geometry.
 import './glass-panel.css'
+
+import './player-fold.css'
+
+import './sidebar-search.css'
+
+import './lyric-reference.css'
+import './cover-theme.css'
+import './sidebar-mini.css'
+
+import './player-reference-controls.css'
+import './player-compact-controls.css'

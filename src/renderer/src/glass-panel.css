@@ -1,13 +1,13 @@
 /* Single material authority. No container opacity or content contrast filters. */
 :root {
- --glass-player-fill:rgb(12 12 14 / 20%); --glass-player-blur:blur(20px) saturate(1.2);
- --glass-sidebar-fill:rgb(14 26 39 / 32%); --glass-sidebar-blur:blur(24px) saturate(1.15);
+ --glass-player-fill:linear-gradient(145deg,#ffffff20,#ffffff09 60%),rgb(12 12 16 / 12%); --glass-player-blur:blur(14px) saturate(1.32) brightness(.84);
+ --glass-sidebar-fill:linear-gradient(155deg,#ffffff19,#ffffff08 58%),rgb(20 23 30 / 22%); --glass-sidebar-blur:blur(26px) saturate(1.36);
  --glass-overlay-fill:rgb(15 25 37 / 84%); --glass-overlay-blur:blur(28px) saturate(1.1);
  --glass-inline-fill:rgb(150 190 224 / 6%); --glass-inline-blur:blur(12px);
- --glass-edge:rgb(213 233 252 / 9%); --glass-overlay-edge:rgb(213 233 252 / 12%);
+ --glass-edge:rgb(235 244 255 / 17%); --glass-overlay-edge:rgb(213 233 252 / 12%);
  --glass-highlight:inset 0 1px 0 rgb(235 246 255 / 9%);
- --glass-player-shadow:var(--glass-highlight),0 8px 24px #0002;
- --glass-sidebar-shadow:var(--glass-highlight),0 8px 28px #0002;
+ --glass-player-shadow:inset 0 1px 0 #ffffff38,inset 0 -1px 0 #ffffff0a,0 8px 24px #0002;
+ --glass-sidebar-shadow:inset 0 1px 0 #ffffff2b,0 8px 28px #0002;
  --glass-overlay-shadow:var(--glass-highlight),0 14px 36px #0004;
 }
 .glass-panel {
@@ -26,8 +26,8 @@
  --glass-panel-border:var(--glass-edge); --glass-panel-shadow:var(--glass-player-shadow);
 }
 .player-queue-drawer.glass-panel {
- --glass-panel-background:var(--glass-player-fill); --glass-panel-filter:var(--glass-player-blur);
- --glass-panel-border:var(--glass-edge); --glass-panel-shadow:var(--glass-player-shadow);
+ --glass-panel-background:var(--glass-sidebar-fill); --glass-panel-filter:var(--glass-sidebar-blur);
+ --glass-panel-border:var(--glass-edge); --glass-panel-shadow:var(--glass-sidebar-shadow);
 }
 .player-queue-drawer .queue-track-copy { text-shadow:0 1px 3px #0008; }
 .glass-panel:is(.search-input-shell,.reconnect-button,.library-back,.qr-refresh,.sidebar-toggle) {
@@ -61,3 +61,9 @@
  .glass-panel { background:Canvas!important; color:CanvasText!important; border-color:CanvasText!important; box-shadow:none!important; backdrop-filter:none!important; -webkit-backdrop-filter:none!important; }
  :root body .now-playing-controls [data-prism-player-bar][data-layout] { background:transparent!important; }
 }
+
+.player-console .player-error {display:flex;align-items:center;gap:10px;width:max-content;max-width:min(80vw,100%,700px);padding:7px 8px 7px 14px;pointer-events:auto;z-index:5}
+.player-error button{display:grid;place-items:center;width:26px;height:26px;flex:none;color:inherit;border-radius:50%;background:transparent;border:0}
+.player-error button{position:relative;isolation:isolate}
+.player-error button::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#ffffff19;opacity:0}
+.player-error button:is(:hover,:focus-visible)::before{opacity:1}

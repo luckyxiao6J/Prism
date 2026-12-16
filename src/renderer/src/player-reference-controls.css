@@ -1,0 +1,116 @@
+/* Reference player controls share a quiet, monochrome material across layouts. */
+:root body [data-prism-player-bar][data-layout] .transport-play,
+:root body .now-playing-controls [data-prism-player-bar][data-layout] .transport-play {
+  background:transparent; border:0; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none;
+  color:#fff;
+}
+:root body [data-prism-player-bar][data-layout] .transport-controls button {
+  border-radius:10px; transition:transform .16s ease,opacity .16s ease; -webkit-app-region:no-drag;
+}
+:root body [data-prism-player-bar][data-layout] .transport-controls button:hover { opacity:.78; }
+:root body [data-prism-player-bar][data-layout] .transport-controls button:active { transform:scale(.94); }
+:root body [data-prism-player-bar][data-layout] .transport-play svg { width:26px; height:26px; stroke-width:1.5; filter:none; }
+:root body [data-prism-player-bar][data-layout] .transport-controls .transport-button svg { stroke-width:1.6; }
+:root body [data-prism-player-bar][data-layout] .transport-controls [aria-label="上一首"] svg,
+:root body [data-prism-player-bar][data-layout] .transport-controls [aria-label="下一首"] svg { fill:currentColor; stroke-width:1.2; }
+:root body [data-prism-player-bar][data-layout] .mode-button { opacity:.65; }
+:root body [data-prism-player-bar][data-layout] .mode-button[aria-pressed=true] { opacity:1; background:#ffffff16; }
+:root body [data-prism-player-bar][data-layout] .playing-progress { font-variant-numeric:tabular-nums; text-shadow:none; color:#ffffff80; }
+:root body .lyrics-layout .now-playing-controls [data-prism-player-bar][data-layout] .transport-controls {
+  width:100%; display:flex; justify-content:space-between; gap:0;
+}
+:root body .lyrics-layout .now-playing-controls [data-prism-player-bar][data-layout] .transport-play svg { width:32px; height:32px; }
+:root body .lyrics-layout .now-playing-controls [data-prism-player-bar][data-layout] .transport-controls [aria-label="上一首"] svg,
+:root body .lyrics-layout .now-playing-controls [data-prism-player-bar][data-layout] .transport-controls [aria-label="下一首"] svg { width:29px; height:29px; }
+:root body .now-playing-controls [data-prism-player-bar][data-layout] .playing-progress>span { text-shadow:none; color:#ffffff80; }
+.now-playing-dialog .lyrics-layout .player-slot-metadata,
+.now-playing-dialog .lyrics-layout .night-album .now-playing-metadata { height:54px; min-height:54px; margin-top:24px; padding-right:32px; }
+.now-playing-dialog .lyrics-layout .player-slot-metadata h3,
+.now-playing-dialog .lyrics-layout .night-album .now-playing-metadata h3 { display:block; height:auto; font-size:17px; font-weight:550; line-height:1.4; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+.now-playing-dialog .lyrics-layout .player-slot-metadata p,
+.now-playing-dialog .lyrics-layout .night-album .now-playing-metadata p { font-size:15px; margin-top:1px; color:#ffffff85; }
+:root body .lyrics-layout .now-playing-controls [data-prism-player-bar][data-layout] .playing-center { gap:4px; }
+:root body .lyrics-layout .now-playing-controls [data-prism-player-bar][data-layout] .playing-volume { gap:0; }
+:root body .lyrics-layout .now-playing-controls [data-prism-player-bar][data-layout] .player-auxiliary-row { order:2; opacity:.65; }
+/* This capsule is a sibling of the perspective stage, so its controls stay frontal. */
+.now-playing-dialog .player-corner-tools {
+  position:absolute; bottom:20px; right:24px; z-index:40; display:flex; align-items:center; gap:5px;
+  padding:5px; border-radius:999px; border:1px solid #ffffff1a;
+  background:linear-gradient(150deg,#ffffff20,#ffffff0a); box-shadow:inset 0 1px 0 #ffffff15;
+  -webkit-app-region:no-drag;
+}
+.now-playing-dialog .player-corner-tools .transport-button {
+  display:grid; place-items:center; width:34px; height:34px; min-width:34px; padding:0;
+  color:#ffffffc4; border:0; border-radius:50%; background:#ffffff0d; box-shadow:none;
+  transition:transform .16s ease,opacity .16s ease;
+}
+.now-playing-dialog .player-corner-tools .transport-button[aria-pressed=true],
+.now-playing-dialog .player-corner-tools .transport-button[aria-expanded=true] { color:#303037; background:#ffffffe0; }
+.now-playing-dialog .player-corner-tools .transport-button:hover { opacity:.8; }
+.now-playing-dialog .player-corner-tools .transport-button:active { transform:scale(.94); }
+.now-playing-dialog .player-corner-tools button:focus-visible,
+:root body [data-prism-player-bar] button:focus-visible { outline:2px solid #ffffffb3; outline-offset:3px; }
+.cover-layout .player-corner-tools .translation-trigger { display:none; }
+.lyrics-panel[data-show-translation=false] :is(.lyric-translation,.lyric-background-translation) { display:none!important; }
+.now-playing-dialog .lyrics-layout .night-stage .player-queue-drawer { bottom:76px; }
+@media(max-width:1279px) { .now-playing-dialog .player-corner-tools { right:20px; bottom:16px; } }
+@media(prefers-reduced-motion:reduce) {
+  :root body [data-prism-player-bar] .transport-controls button,
+  .now-playing-dialog .player-corner-tools button { transition:none; }
+}
+@media(prefers-contrast:more),(prefers-reduced-transparency:reduce) {
+  .now-playing-dialog .player-corner-tools { background:#26262c; border-color:#ffffff70; }
+  :root body [data-prism-player-bar][data-layout] .playing-progress>span { color:#e5e5ea; }
+}
+@media(forced-colors:active) {
+  .now-playing-dialog .player-corner-tools { background:Canvas; border-color:ButtonText; }
+  .now-playing-dialog .player-corner-tools .transport-button { color:ButtonText; }
+}
+.now-playing-dialog .now-playing-metadata { position:relative; }
+.now-playing-dialog .player-metadata-actions { position:absolute; right:0; top:0; display:flex; align-items:center; gap:3px; }
+.now-playing-dialog .player-metadata-actions :is(.source-quality-trigger,.playlist-add-trigger) {
+  display:grid; place-items:center; width:30px; height:30px; padding:0; border:0; color:#ffffffb3; background:transparent; box-shadow:none;
+}
+.now-playing-dialog .lyrics-layout .now-playing-metadata h3 { padding-right:66px; }
+.now-playing-dialog .cover-layout .player-metadata-actions { right:-32px; }
+:root body .lyrics-layout .now-playing-controls [data-prism-player-bar][data-layout] .player-tools { display:none; }
+:root body .lyrics-layout .night-album .now-playing-metadata h3 { font-size:17px; font-weight:550; line-height:1.4; }
+:root body .lyrics-layout .night-album .now-playing-metadata p { font-size:15px; font-weight:400; text-decoration:none; }
+/* The resting slider is one continuous frosted capsule. A local grip appears
+   only during pointer or keyboard interaction, without changing the hit area. */
+:root body [data-prism-player-bar][data-layout] :is(.playing-progress,.volume-slider)>input[type=range],
+:root body .now-playing-controls [data-prism-player-bar][data-layout] :is(.playing-progress,.volume-slider)>input[type=range] {
+  height:24px; min-height:24px; outline-offset:2px;
+}
+:root body [data-prism-player-bar][data-layout] :is(.playing-progress,.volume-slider)>input[type=range]::-webkit-slider-runnable-track,
+:root body .now-playing-controls [data-prism-player-bar][data-layout] :is(.playing-progress,.volume-slider)>input[type=range]::-webkit-slider-runnable-track {
+  height:6px; border-radius:999px;
+  background:linear-gradient(to right,#d7e3e999 0 var(--played,0%),#d7e3e936 var(--played,0%) 100%);
+  box-shadow:inset 0 1px 0 #ffffff0a;
+}
+:root body [data-prism-player-bar][data-layout] :is(.playing-progress,.volume-slider)>input[type=range]::-webkit-slider-thumb,
+:root body .now-playing-controls [data-prism-player-bar][data-layout] :is(.playing-progress,.volume-slider)>input[type=range]::-webkit-slider-thumb {
+  width:18px; height:12px; margin-top:-3px; border:0; border-radius:999px;
+  background:linear-gradient(#fffffff0,#dce5e7f0); box-shadow:0 1px 4px #0003,inset 0 1px 0 #fff;
+  opacity:0; transition:opacity .15s ease;
+}
+:root body [data-prism-player-bar][data-layout] :is(.playing-progress,.volume-slider)>input[type=range]:is(:hover,:focus-visible,:active)::-webkit-slider-thumb,
+:root body .now-playing-controls [data-prism-player-bar][data-layout] :is(.playing-progress,.volume-slider)>input[type=range]:is(:hover,:focus-visible,:active)::-webkit-slider-thumb {
+  opacity:1;
+}
+:root body [data-prism-player-bar][data-layout] .volume-control .volume-slider>input::-webkit-slider-runnable-track,
+:root body .now-playing-controls [data-prism-player-bar][data-layout] .volume-control .volume-slider>input::-webkit-slider-runnable-track { height:5px; }
+:root body [data-prism-player-bar][data-layout] .volume-control .volume-slider>input::-webkit-slider-thumb,
+:root body .now-playing-controls [data-prism-player-bar][data-layout] .volume-control .volume-slider>input::-webkit-slider-thumb { height:11px; }
+:root body .lyrics-layout .now-playing-controls [data-prism-player-bar][data-layout] .playing-progress { grid-template-rows:24px 12px; height:38px; min-height:38px; gap:0; }
+:root body .lyrics-layout .now-playing-controls [data-prism-player-bar][data-layout] .volume-control { opacity:1; }
+:root body .lyrics-layout .now-playing-controls [data-prism-player-bar][data-layout] .volume-control>.transport-button { color:#d7e3e999; }
+:root body .lyrics-layout .now-playing-controls [data-prism-player-bar][data-layout] .playing-progress>span { color:#d7e3e980; font-size:10px; }
+.now-playing-dialog .player-corner-tools { background:linear-gradient(145deg,#ffffff26,#ffffff0e); box-shadow:inset 0 1px 0 #ffffff20,0 2px 8px #0001; }
+.now-playing-dialog .player-corner-tools .transport-button { background:#ffffff14; }
+.now-playing-dialog .player-corner-tools .transport-button[aria-pressed=true],
+.now-playing-dialog .player-corner-tools .transport-button[aria-expanded=true] { background:linear-gradient(#fffffff0,#e5e5e8e8); box-shadow:0 1px 3px #0002,inset 0 1px 0 #fff; }
+@media(forced-colors:active) {
+  :root body [data-prism-player-bar][data-layout] :is(.playing-progress,.volume-slider)>input[type=range]::-webkit-slider-runnable-track { background:GrayText; }
+  :root body [data-prism-player-bar][data-layout] :is(.playing-progress,.volume-slider)>input[type=range]::-webkit-slider-thumb { background:Highlight; }
+}

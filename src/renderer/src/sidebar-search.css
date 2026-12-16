@@ -1,0 +1,40 @@
+/* A single submitted query drives results; the field stays with navigation. */
+.sidebar-search-wrap { position:relative; margin:0 0 18px; min-width:0; }
+.sidebar-search.glass-panel { display:flex; align-items:center; gap:9px; min-height:40px; padding:0 12px; border-radius:999px; background:linear-gradient(125deg,#ffffff0d,#ffffff04),#a9bfd30a; border:1px solid #ffffff1c; box-shadow:inset 0 1px 0 #ffffff0d,0 4px 16px #0000000c; backdrop-filter:blur(22px) saturate(130%); color:#d4dbe3aa; }
+.sidebar-search.glass-panel:focus-within { --glass-panel-border:color-mix(in srgb,var(--theme-accent) 62%,transparent); outline:none; }
+@media(forced-colors:active) { .sidebar-search.glass-panel:focus-within { outline:2px solid Highlight; outline-offset:-2px; } }
+.sidebar-search input { width:100%; min-width:0; background:transparent; border:0; outline:0; color:#f5f5f7; font:inherit; font-size:13px; padding:9px 0; }
+.sidebar-search input::placeholder { color:#bdc5d19e; }
+.sidebar-search input::-webkit-search-cancel-button { display:none; }
+.sidebar-search button { display:grid; place-items:center; flex-shrink:0; padding:3px; border:0; background:transparent; color:#d3d8e0ba; }
+.sidebar-search-wrap.is-compact { width:clamp(150px,20vw,260px); margin:0; }
+.sidebar-search-history { position:absolute; top:calc(100% + 10px); left:0; right:0; z-index:30; border-radius:16px; padding:10px; }
+.sidebar-search-history>div { display:flex; justify-content:space-between; gap:8px; padding:5px 5px 8px; font-size:11px; color:#c9cbd5b8; }
+.sidebar-search-history button { border:0; background:transparent; color:inherit; }
+.sidebar-search-history>button { display:block; text-align:left; width:100%; padding:9px 8px; border-radius:8px; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sidebar-search-history>button { position:relative; isolation:isolate; }
+.sidebar-search-history>button::after { content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; background:#ffffff10; pointer-events:none; opacity:0; transition:opacity .18s ease; }
+.sidebar-search-history>button:hover::after { opacity:1; }
+.library-location { min-width:0; }
+.library-location h1 { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.library-toolbar-actions { flex-shrink:0; }
+.search-page .search-query-summary { color:#d1d1db9e; font-size:12px; margin:0 0 14px; }
+.search-page .search-tabs { display:inline-flex; align-self:flex-start; gap:2px; width:auto; padding:4px; margin:0 0 22px; border:1px solid #ffffff0b; border-radius:999px; background:#ffffff0b; }
+.search-page .search-tabs button { min-width:66px; padding:6px 16px; border:0; border-radius:999px; color:#dddde4a1; font-size:13px; }
+.search-page .search-tabs button[aria-selected=true] { color:white; background:#ffffff21; box-shadow:inset 0 1px 0 #ffffff16,0 1px 5px #0002; }
+.search-page .search-tabs button::after { display:none; }
+@media(prefers-reduced-transparency:reduce) { .sidebar-search.glass-panel { backdrop-filter:none; background:#252832; } }
+@media(prefers-contrast:more) { .sidebar-search.glass-panel { border-color:#ffffff80; } .sidebar-search input::placeholder { color:#d4d9e1; } }
+@media(forced-colors:active) { .sidebar-search.glass-panel { background:Canvas; color:CanvasText; border:1px solid CanvasText; backdrop-filter:none; } .sidebar-search input { color:CanvasText; } .search-page .search-tabs button[aria-selected=true] { outline:1px solid Highlight; } }
+
+.sidebar-search.glass-panel { --glass-panel-background:var(--glass-inline-fill); --glass-panel-filter:var(--glass-inline-blur); --glass-panel-border:var(--glass-edge); --glass-panel-shadow:var(--glass-highlight); }
+.search-page .search-catalog-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(148px,1fr)); gap:28px 20px; }
+.search-page .catalog-row { display:flex; flex-direction:column; align-items:stretch; gap:10px; padding:0; border-radius:12px; }
+.search-page .catalog-art { width:100%; height:auto; aspect-ratio:1; border-radius:12px; }
+.search-page .catalog-art.artist-art { border-radius:50%; }
+.search-page .catalog-copy { flex:none; gap:5px; }
+.search-page .catalog-meta { align-self:flex-start; }
+
+
+.search-page .search-explanation { margin:0 0 20px; }
+@media(prefers-reduced-motion:reduce) { .sidebar-search-history>button::after { transition:none; } }

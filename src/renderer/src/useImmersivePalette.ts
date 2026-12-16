@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react'
-import { extractImmersivePalette, fallbackImmersivePalette } from './immersivePalette'
+import { extractImmersivePalette } from './immersivePalette'
 import type { ImmersivePalette } from './immersivePalette'
 const cache=new Map<string,ImmersivePalette>()
 const pending=new Map<string,Promise<ImmersivePalette>>()
-function sample(cover:string):Promise<ImmersivePalette>{
+export function sampleCoverPalette(cover:string):Promise<ImmersivePalette>{
   if(cache.has(cover))return Promise.resolve(cache.get(cover)!)
   if(pending.has(cover))return pending.get(cover)!
   const task=new Promise<ImmersivePalette>((resolve,reject)=>{
@@ -28,17 +27,4 @@ function sample(cover:string):Promise<ImmersivePalette>{
     image.src=url.href
   }).finally(()=>pending.delete(cover))
   pending.set(cover,task);return task
-}
-export function useImmersivePalette(cover:string){
-  const [state,setState]=useState(()=>({palette:cache.get(cover)||fallbackImmersivePalette,status:cache.has(cover)?'cached':'pending'}))
-  useEffect(()=>{
-    let alive=true
-    if(!cover){setState({palette:fallbackImmersivePalette,status:'fallback'});return}
-    if(cache.has(cover)){setState({palette:cache.get(cover)!,status:'cached'});return}
-    // Preserve the last successful palette while the next cover is loading.
-    setState(old=>({...old,status:'pending'}))
-    void sample(cover).then(palette=>{if(alive)setState({palette,status:'sampled'})}).catch(()=>{if(alive)setState({palette:fallbackImmersivePalette,status:'fallback'})})
-    return()=>{alive=false}
-  },[cover])
-  return state
 }

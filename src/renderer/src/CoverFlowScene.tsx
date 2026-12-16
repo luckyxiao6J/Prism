@@ -18,25 +18,26 @@ function windowSlots(queue: PlaylistTrack[], center: number): Slot[] {
   return [-3,-2,-1,0,1,2,3].map(offset => ({ logical:center+offset, song:queue[modulo(center+offset,queue.length)] }))
 }
 
-function Record({ sharedCover, slot, center, position, drag, expanded, reduced, canSkip, onToggle, onSkip, blocked }: {
+function Record({ sharedCover, slot, center, position, drag, expanded, reduced, canSkip, onToggle, onSkip, blocked, tiltLimit }: {
   sharedCover:boolean; slot:Slot; center:number; position:MotionValue<number>; drag:MotionValue<number>;
-  expanded:boolean; reduced:boolean; canSkip:boolean; onToggle:()=>void;
+  expanded:boolean; reduced:boolean; canSkip:boolean; tiltLimit:number; onToggle:()=>void;
   onSkip:(direction:-1|1)=>void; blocked:()=>boolean
 }) {
   const present = useIsPresent()
   const pointerX = useMotionValue(0)
   const pointerY = useMotionValue(0)
-  const tiltY = useTransform(pointerX, [-1,1], [-8,8])
-  const tiltX = useTransform(pointerY, [-1,1], [8,-8])
+  const tiltY = useTransform(pointerX, value=>value*tiltLimit)
+  const tiltX = useTransform(pointerY, value=>-value*tiltLimit)
   const springX = useSpring(tiltX, {stiffness:300,damping:26})
   const springY = useSpring(tiltY, {stiffness:300,damping:26})
-  const boundedX = useTransform(springX, [-8,8], [-8,8])
-  const boundedY = useTransform(springY, [-8,8], [-8,8])
+  const boundedX = useTransform(springX, value=>Math.max(-tiltLimit,Math.min(tiltLimit,value)))
+  const boundedY = useTransform(springY, value=>Math.max(-tiltLimit,Math.min(tiltLimit,value)))
   const shineX = useTransform(springY, [-8,8], [24,-24])
   const shineY = useTransform(springX, [-8,8], [-24,24])
   const tiltFrame = useRef<number | null>(null)
   const tiltPointer = useRef({ x: 0, y: 0 })
   const hitTarget = useRef<HTMLButtonElement>(null)
+  const tiltBounds = useRef<DOMRect | null>(null)
   const resetTilt = () => {
     if (tiltFrame.current !== null) cancelAnimationFrame(tiltFrame.current)
     tiltFrame.current = null; pointerX.set(0); pointerY.set(0)
@@ -47,13 +48,27 @@ function Record({ sharedCover, slot, center, position, drag, expanded, reduced, 
     if (tiltFrame.current !== null) return
     tiltFrame.current = requestAnimationFrame(() => {
       tiltFrame.current = null
-      const rect = hitTarget.current?.getBoundingClientRect()
+      const rect = tiltBounds.current
       if (!rect || !rect.width || !rect.height) return
       // Read stable hit geometry once per frame; never store coordinates in React.
       pointerX.set(Math.max(-1, Math.min(1, (tiltPointer.current.x - rect.left - rect.width / 2) / (rect.width / 2))))
       pointerY.set(Math.max(-1, Math.min(1, (tiltPointer.current.y - rect.top - rect.height / 2) / (rect.height / 2))))
     })
   }
+  useLayoutEffect(()=>{
+    const element=hitTarget.current
+    if(!element||!expanded||!present||slot.logical!==center||reduced||!tiltLimit)return
+    // Read on entry/resize, never after lyric ink has invalidated the next frame.
+    const measure=()=>{tiltBounds.current=element.getBoundingClientRect()}
+    const enter=(event:PointerEvent)=>{measure();scheduleTilt(event.clientX,event.clientY)}
+    const move=(event:PointerEvent)=>scheduleTilt(event.clientX,event.clientY)
+    measure()
+    const observer=new ResizeObserver(measure);observer.observe(element)
+    element.addEventListener('pointerenter',enter)
+    element.addEventListener('pointermove',move,{passive:true})
+    element.addEventListener('pointerleave',resetTilt)
+    return()=>{observer.disconnect();element.removeEventListener('pointerenter',enter);element.removeEventListener('pointermove',move);element.removeEventListener('pointerleave',resetTilt);tiltBounds.current=null;resetTilt()}
+  },[expanded,present,slot.logical,center,reduced,tiltLimit])
   useEffect(()=>{if(!expanded||reduced||!present||slot.logical!==center)resetTilt()},[expanded,reduced,present,slot.logical,center])
   const relative = useTransform(() => slot.logical-position.get()+drag.get())
   const x = useTransform(relative, value => {
@@ -73,10 +88,7 @@ function Record({ sharedCover, slot, center, position, drag, expanded, reduced, 
     <motion.div className="flow-visibility" initial={false} animate={{opacity:hidden?0:1, x:hidden?(side===-1?"78%":"-78%"):0, scale:hidden?.5:1}}
       transition={reduced?{duration:0}:playerSpring} inert={hidden} aria-hidden={hidden}>
       <button ref={hitTarget} type="button" className="cover-hit-target"
-        onMouseMove={event=>{
-          if(!current||!expanded||reduced||!present)return
-          scheduleTilt(event.clientX, event.clientY)
-        }} onMouseLeave={resetTilt} onBlur={resetTilt}
+        onBlur={resetTilt}
         data-side={current?undefined:side} tabIndex={hidden?-1:0}
         aria-label={current?(expanded?'点击封面隐藏歌词':'点击封面显示歌词，也可左右拖拽切歌'):(side===-1?'播放上一首封面':'播放下一首封面')}
         aria-expanded={current?expanded:undefined} aria-controls={current?'now-playing-lyrics':undefined}
@@ -86,6 +98,7 @@ function Record({ sharedCover, slot, center, position, drag, expanded, reduced, 
           if(current)onToggle();else onSkip(side)
         }}>
         <motion.div className="cover-tilt-group" style={{rotateX:boundedX,rotateY:boundedY,transformStyle:'preserve-3d'}}>
+        {current&&[[0,0],[100,0],[100,100],[0,100]].map(([left,top],i)=><span key={i} data-cover-corner={i} aria-hidden="true" style={{position:'absolute',left:left+'%',top:top+'%',width:0,height:0,pointerEvents:'none'}}/>)}
         <div className={`now-playing-artwork ${current?'cover-flow-card':'cover-flow-neighbor'}`}>
           {slot.song.cover?<motion.img layoutId={current&&sharedCover?"player-cover":undefined} layoutDependency={slot.song.cover} transition={reduced?{duration:0}:playerSpring} style={{borderRadius:24}} src={slot.song.cover} alt={current?`${slot.song.name}的专辑封面`:''} referrerPolicy="no-referrer" draggable={false} decoding="async"/>:<Music2 size={48}/>}
           <motion.span className="flow-dim" style={{opacity:dim}} aria-hidden="true"/>
@@ -100,7 +113,7 @@ function Record({ sharedCover, slot, center, position, drag, expanded, reduced, 
   </motion.div>
 }
 
-export default function CoverFlowScene({sharedCover=true,expanded,onToggle,onPreview}:{sharedCover?:boolean;expanded:boolean;onToggle:()=>void;onPreview?:(song:PlaylistTrack|null)=>void}) {
+export default function CoverFlowScene({sharedCover=true,expanded,onToggle,onPreview,tiltLimit=8}:{sharedCover?:boolean;tiltLimit?:number;expanded:boolean;onToggle:()=>void;onPreview?:(song:PlaylistTrack|null)=>void}) {
   const queue=usePlayerStore(s=>s.playQueue)
   const index=usePlayerStore(s=>s.currentIndex)
   const sequence=usePlayerStore(s=>s.playbackSequence)
@@ -214,7 +227,7 @@ export default function CoverFlowScene({sharedCover=true,expanded,onToggle,onPre
     pointer.current={id:event.pointerId,startX:event.clientX,lastX:event.clientX,lastTime:event.timeStamp,velocity:0,logical:Number(record?.dataset.logical??scene.center),moved:false}
     event.currentTarget.setPointerCapture(event.pointerId)
   }
-  function move(event:ReactPointerEvent<HTMLDivElement>){
+  function move(event:PointerEvent){
     const p=pointer.current;if(!p||p.id!==event.pointerId)return
     const delta=event.clientX-p.startX
     if(!p.moved&&Math.abs(delta)<4)return
@@ -224,6 +237,15 @@ export default function CoverFlowScene({sharedCover=true,expanded,onToggle,onPre
     p.lastX=event.clientX;p.lastTime=event.timeStamp
     drag.set(Math.max(-3,Math.min(3,delta/dragWidth.current)))
   }
+  useLayoutEffect(()=>{
+    const track=stage.current?.querySelector('.flow-track')
+    if(!track)return
+    // Pointer positions stay outside React's synthetic hover dispatch. Gesture
+    // thresholds, velocity estimation and release physics are unchanged.
+    const listener=(event:Event)=>move(event as PointerEvent)
+    track.addEventListener('pointermove',listener,{passive:true})
+    return()=>track.removeEventListener('pointermove',listener)
+  },[drag])
   function up(event:ReactPointerEvent<HTMLDivElement>){
     const p=pointer.current;if(!p||p.id!==event.pointerId)return
     pointer.current=null;gesture.current=false;blockClick.current=performance.now()+350
@@ -248,9 +270,9 @@ export default function CoverFlowScene({sharedCover=true,expanded,onToggle,onPre
   }
   return <div ref={stage} className={`cover-flow flow-scene ${expanded?'cover-flow-expanded':''}`}
     onDragStart={event=>event.preventDefault()}>
-    <div className="flow-track" onPointerDown={down} onPointerMove={move} onPointerUp={up}
+    <div className="flow-track" onPointerDown={down} onPointerUp={up}
       onPointerCancel={cancel} onLostPointerCapture={cancel}>
-      {scene.slots.map(slot=><Record sharedCover={sharedCover} key={slot.logical} slot={slot} center={scene.center}
+      {scene.slots.map(slot=><Record tiltLimit={tiltLimit} sharedCover={sharedCover} key={slot.logical} slot={slot} center={scene.center}
         position={position} drag={drag} expanded={expanded} reduced={reduced}
         canSkip={queue.length>1} onToggle={onToggle} onSkip={skip}
         blocked={()=>performance.now()<blockClick.current}/>)}

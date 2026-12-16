@@ -27,12 +27,12 @@ export default function AddToPlaylistMenu({anchor,onClose,onAdd,cloudPlaylists,c
  async function add(target:PlaylistDestination){if(locked.current)return;locked.current=true;setBusy(true);try{await onAdd(target);if(alive.current)onClose()}catch{/* SearchPage reports a safe error through its toast. */}finally{locked.current=false;if(alive.current)setBusy(false)}}
  const cloud=cloudPlaylists?[...(cloudPlaylists.liked?[cloudPlaylists.liked]:[]),...cloudPlaylists.created]:[]
  return createPortal(<motion.div ref={panel} className={'add-playlist-menu '+floatingGlassPanelClassName} style={position} role="menu" aria-label="添加到歌单" aria-busy={busy} initial={reduced?false:{opacity:0,scale:.96,y:-6}} animate={{opacity:1,scale:1,y:0}} exit={{opacity:0,scale:.96,y:-4,transition:{duration:reduced?0:.12}}} transition={reduced?{duration:0}:{type:'spring',stiffness:300,damping:28}} onKeyDown={event=>{
-  if(event.key==='Escape'){event.preventDefault();onClose();return}
+  if(event.key==='Escape'){event.preventDefault();event.stopPropagation();onClose();return}
   if(event.key==='Tab'){onClose();return}
   if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return
   event.preventDefault();const options=[...panel.current!.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];if(!options.length)return;const i=options.indexOf(document.activeElement as HTMLButtonElement);options[event.key==='Home'?0:event.key==='End'?options.length-1:(i+(event.key==='ArrowUp'?-1:1)+options.length)%options.length]?.focus()
  }}><p className="add-playlist-heading">{busy?<><LoaderCircle size={12}/>正在添加…</>:'添加到歌单'}</p><div className="add-playlist-options">
  <p className="add-playlist-group">本地</p>{playlists.map(item=><button key={item.id} type="button" role="menuitem" disabled={busy} onClick={()=>void add({source:'local',id:item.id,name:item.name})}><Folder size={15} strokeWidth={1.5}/><span>{item.name}</span><small>{item.songs.length}</small></button>)}{!playlists.length&&<p className="add-playlist-hint">暂无本地歌单，可在左侧新建。</p>}
  <p className="add-playlist-group">网易云音乐</p>{cloud.map(item=><button key={item.id} type="button" role="menuitem" disabled={busy||cloudLoading} onClick={()=>void add({source:'netease',id:item.id,name:item.name})}><PlatformBadge source="netease" decorative/><span>{item.isLiked?'我喜欢的音乐':item.name}</span><small>{item.trackCount}</small></button>)}{cloudLoading&&<p className="add-playlist-hint" role="status">正在读取云端歌单…</p>}{cloudError&&<p className="add-playlist-hint" role="alert">{cloudError}</p>}{!cloudLoading&&!cloudError&&!cloud.length&&<p className="add-playlist-hint">{cloudPlaylists?'暂无云端歌单。':'连接网易云后显示云端歌单。'}</p>}
- </div></motion.div>,document.body)
+ </div></motion.div>,anchor.closest('dialog') || document.body)
 }

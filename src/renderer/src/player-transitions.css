@@ -1,11 +1,11 @@
 .now-playing-surface .night-stage { width:min(1440px,100%); }
-.now-playing-surface .night-album { --cover-size:min(44vh,420px,36vw); top:50%; margin-top:0; contain:none; }
+.now-playing-surface .night-album { top:50%; margin-top:0; contain:none; }
 .now-playing-surface .night-album .now-playing-metadata { margin-top:32px; }
 .now-playing-surface .night-lyrics { left:53%; right:5%; top:5%; bottom:6%; }
 .now-playing-dialog { overflow:visible; }
 .flow-record .now-playing-artwork { overflow:visible; }
 .flow-record .now-playing-artwork img { object-fit:cover; }
-@media(max-height:700px) { .now-playing-surface .night-album { --cover-size:min(39vh,290px,34vw); } .now-playing-surface .night-album .now-playing-metadata { margin-top:24px; } }
+@media(max-height:700px) { .now-playing-surface .night-album { } .now-playing-surface .night-album .now-playing-metadata { margin-top:24px; } }
 
 /* The measured flight is a 2D wrapper outside the carousel's 3D scene. */
 .now-playing-dialog .player-spatial-surface { overflow:visible; background:transparent; }

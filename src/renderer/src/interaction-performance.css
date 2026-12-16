@@ -41,8 +41,8 @@
 /* Promote only moving surfaces, never the ancestors that establish 3D geometry. */
 .cover-tilt-group,.cover-tilt-light>span,.explore-card,.explore-card-light,
 .music-console,.showcase-card,.darkroom-device { will-change:transform; }
-.wallet-card-slot,.wallet-card-surface,.flow-visibility { will-change:transform; }
-.wallet-card-highlight,.wallet-card-lift-shadow,.wallet-platform-name,.animate-shimmer-text { will-change:opacity; }
+.flow-visibility { will-change:transform; }
+.animate-shimmer-text { will-change:opacity; }
 /* Every image plane shares one clip. The 3D record and its reflection remain
    siblings outside that clip, so rounded corners cannot cut the flight/tilt. */
 .now-playing-dialog { --record-radius:24px; }

@@ -1,0 +1,69 @@
+/* One perspective plane owns both wings; the lyric column stays frontal. */
+.cover-wing { position:absolute; inset:0; }
+.player-left-wing { position:absolute; left:0; top:0; overflow:visible; z-index:5; }
+.now-playing-dialog .now-playing-surface .player-left-wing>.now-playing-controls { position:absolute; inset:0 auto auto 0; height:auto; margin:0; padding:0; min-width:0; max-width:none; z-index:5; }
+.now-playing-dialog .now-playing-surface .player-left-wing>.now-playing-controls>[data-prism-player-bar] { max-width:none; min-width:0; }
+.now-playing-dialog .night-stage>.player-panel-layer[data-panel=queue] { display:contents; perspective:none; }
+.now-playing-dialog .night-stage .player-queue-drawer { z-index:20; }
+
+.now-playing-dialog [data-queue-open=false] .queue-drawer-dismiss { display:none; }
+.queue-drawer-dismiss { position:absolute; inset:0; z-index:15; pointer-events:auto; background:#0003; border:0; }
+@media(min-width:1280px) {
+ .now-playing-dialog .night-stage[data-fold-space=true] { perspective:clamp(800px,65vw,1120px); perspective-origin:50% 50%; --fold-side:clamp(280px,22vw,368px); }
+ .now-playing-dialog .now-playing-surface[data-queue-open=true].lyrics-layout .night-stage { width:100%; margin:0; }
+ .now-playing-dialog .now-playing-surface[data-queue-open=true].lyrics-layout .player-unit-grid { width:calc(100% - 96px); --unit-gap:40px; grid-template-columns:var(--fold-side) minmax(440px,1fr) var(--fold-side); padding-left:0; }
+ .now-playing-dialog .now-playing-surface[data-queue-open=true].lyrics-layout .night-lyrics { padding-inline-start:0; }
+ .now-playing-dialog .lyrics-layout .night-stage .player-queue-drawer { right:48px; width:var(--fold-side); top:28px; bottom:48px; }
+ .now-playing-dialog .lyrics-layout .queue-drawer-dismiss { display:none; }
+}
+@media(max-width:1279px) {
+ .now-playing-dialog .now-playing-surface[data-queue-open=true].lyrics-layout .night-stage { width:100%; margin:0; }
+ .now-playing-dialog .now-playing-surface[data-queue-open=true].lyrics-layout .player-unit-grid { width:calc(100% - 64px); --unit-gap:40px; --unit-cover:min(40vh,420px,calc(var(--stage-height,500px) - 340px)); grid-template-columns:minmax(0,2fr) minmax(0,3fr); padding-left:16px; }
+ .now-playing-dialog .now-playing-surface[data-queue-open=true].lyrics-layout .night-lyrics { padding-inline-start:clamp(16px,2vw,32px); }
+ .now-playing-dialog .lyrics-layout .night-stage .player-queue-drawer { width:min(340px,calc(100vw - 48px)); right:24px; top:4px; bottom:32px; }
+}
+@media(max-height:700px) and (max-width:1279px) { .now-playing-dialog .now-playing-surface[data-queue-open=true].lyrics-layout .player-unit-grid { --unit-cover:min(34vh,280px,calc(var(--stage-height,500px) - 340px)); } }
+/* Cover Flow keeps its existing carousel perspective and drawer dimensions. */
+.now-playing-dialog .cover-layout .night-stage .player-queue-drawer { top:4px; bottom:32px; }
+
+/* Measuring slots must never intercept the recessed wing's controls. */
+.now-playing-dialog .player-unit-grid { pointer-events:none; }
+.now-playing-dialog .player-album-slot,.now-playing-dialog .player-controls-slot { pointer-events:none; }
+
+.now-playing-dialog .night-stage { pointer-events:none; }
+.now-playing-dialog .player-left-wing { pointer-events:auto; }
+.now-playing-dialog .night-stage[data-fold-space=true] { transform-style:preserve-3d; }
+
+/* The cover-mode stage already reserves its queue column. */
+.now-playing-dialog .cover-layout .night-stage .player-queue-drawer { right:calc(24px - var(--fullscreen-queue-space)); }
+
+/* Chromium may cull recessed rows. QueueTrackList already virtualizes long queues. */
+.player-queue-drawer[data-fold-mode=wing] .queue-track { content-visibility:visible; }
+
+/* Keep the tilted queue at its native layout and raster size. */
+.player-queue-drawer[data-fold-mode=wing] .queue-content { will-change:auto; backface-visibility:visible; }
+.player-queue-drawer[data-fold-mode=wing] .queue-track-copy { text-shadow:none; }
+.player-queue-drawer[data-fold-mode=wing] .queue-track-copy strong { font-size:15px; font-weight:600; color:#f5f5fa; }
+.player-queue-drawer[data-fold-mode=wing] .queue-track-copy small { font-size:13px; color:#c4c4ce; }
+
+/* Both the carousel and transport use the available column. */
+.now-playing-dialog .cover-layout[data-queue-open=true] .player-controls-slot {
+  width:min(1152px,calc(100% - 48px)); left:50%;
+}
+.now-playing-dialog .cover-layout .queue-drawer-dismiss { display:none; }
+@media(max-width:959px) {
+  .now-playing-dialog .cover-layout.now-playing-surface[data-queue-open=true] .night-stage { width:100%; margin:0; }
+  .now-playing-dialog .cover-layout .night-stage .player-queue-drawer { right:24px; }
+  .now-playing-dialog .cover-layout .queue-drawer-dismiss { display:block; background:transparent; }
+}
+
+
+
+/* The dock sits over the diffuse album backdrop. Avoid resampling moving covers. */
+@media(min-width:960px) {
+  .now-playing-dialog .cover-layout .night-stage .player-queue-drawer.glass-panel { --glass-panel-filter:none; --glass-panel-background:linear-gradient(155deg,#ffffff1a,#ffffff09),rgb(22 24 31 / 28%); }
+  .now-playing-dialog .cover-layout .queue-content {
+    will-change:auto; backface-visibility:visible;
+  }
+}
+

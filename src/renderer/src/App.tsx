@@ -10,6 +10,8 @@ import { useThemeContextStore } from './useThemeContextStore'
 import type { UserProfile } from '../../shared/auth'
 import type { MusicSource } from '../../shared/search'
 import type { PlatformIdentity } from '../../shared/platform-auth'
+import DesktopLyricSync from './DesktopLyricSync'
+import CoverThemeProvider from './CoverThemeProvider'
 
 export default function App() {
   const reducedMotion = !!useReducedMotion()
@@ -43,12 +45,21 @@ export default function App() {
       finally { if (!cancelled) setRestoring(false) }
     }
     void restore()
+    for(const platform of ['qq','kugou'] as const) {
+      void window.musicAuth?.restoreExternal?.(platform).then(result=>{
+        if(cancelled||!result.ok||!result.data||useConnectionStore.getState().accounts[platform])return
+        useConnectionStore.getState().connectPlatform(platform,result.data.accountId,result.data)
+        setShowWelcome(false)
+      }).catch(()=>setMessage('平台登录恢复失败，请重新扫码。'))
+    }
     return () => { cancelled = true }
   }, [])
 
   function connected(platform: MusicSource, identity: PlatformIdentity) {
     const store = useConnectionStore.getState()
+    const previous=store.revision
     store.connectPlatform(platform, identity.accountId, identity)
+    if(useConnectionStore.getState().revision===previous)useConnectionStore.setState({revision:previous+1})
     store.setActivePlatform(platform)
     setMessage(''); setShowWelcome(false)
   }
@@ -64,6 +75,8 @@ export default function App() {
   }
 
   return <>
+    <CoverThemeProvider/>
+    <DesktopLyricSync/>
     {restoring ? <div className="session-loading"><TitleBar /><span>澄音</span><p>正在恢复你的音乐世界…</p></div> : showWelcome ? <Welcome onExplore={() => setShowWelcome(false)} onConnected={connected} /> :
       <Library profile={profile} onLogout={logout} account={account} onConnect={() => setShowWelcome(true)} />}
     <AnimatePresence>{splash && <SplashScreen key="prism-splash" reduced={reducedMotion}/>}</AnimatePresence>

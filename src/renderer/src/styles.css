@@ -307,7 +307,7 @@ button:focus-visible { outline: 2px solid #fda4af; outline-offset: 4px; }
 /* Stable absolute stage: mode transitions never animate layout dimensions. */
 .now-playing-surface { background:radial-gradient(ellipse at 50% 32%,#18181d 0%,#08080b 52%,#000 100%); }
 .night-stage { position:relative; display:block; flex:1; min-height:0; width:min(1100px,100%); padding:0; margin:0 auto; perspective:1000px; }
-.night-album { --cover-size:min(40vh,370px); position:absolute; left:50%; top:50%; width:var(--cover-size); margin-left:calc(var(--cover-size) / -2); margin-top:calc((var(--cover-size) + 110px) / -2); transform-style:preserve-3d; gap:0; }
+.night-album { position:absolute; left:50%; top:50%; width:var(--cover-size); margin-left:calc(var(--cover-size) / -2); margin-top:calc((var(--cover-size) + 110px) / -2); transform-style:preserve-3d; gap:0; }
 .night-album .now-playing-metadata { margin-top:24px; text-shadow:0 3px 12px #000,0 8px 24px #000; }
 .night-lyrics { position:absolute; left:53%; right:4%; top:7%; bottom:7%; max-height:none; }
 .night-lyrics .lyrics-synced { max-height:none; flex:1; min-height:0; }
@@ -334,7 +334,7 @@ button:focus-visible { outline: 2px solid #fda4af; outline-offset: 4px; }
 .neighbor-sharp { filter:brightness(.95); will-change:opacity; }
 .lyrics-synced p { transition:none; will-change:auto; }
 .now-playing-controls .transport-play:focus-visible { outline:2px solid #d7aabc; }
-@media (max-height:700px) { .night-album { --cover-size:min(33vh,270px); } }
+@media (max-height:700px) { .night-album { } }
 .lyrics-synced p[role=button] { cursor:pointer; border-radius:8px; }
 .lyrics-synced p[role=button]:focus-visible { outline:2px solid #d7aabc; outline-offset:4px; }
 @media (prefers-reduced-motion:reduce) { .night-album,.night-lyrics { will-change:auto; } }
