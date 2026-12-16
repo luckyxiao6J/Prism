@@ -11,6 +11,11 @@ export type QrState =
   | { code: 800 | 801 | 802 }
   | { code: 803; profile: UserProfile }
 export interface AuthBridge {
+  getDiscovery(refresh?:boolean):Promise<Result<import('./discovery').DiscoveryOverview>>
+  getDiscoveryChart(input:{platform:import('./discovery').DiscoveryPlatform;id:string;offset?:number}):Promise<Result<import('./discovery').DiscoveryChartPage>>
+  externalQr(platform:'qq'|'kugou'):Promise<Result<QrTicket>>
+  checkExternal(id:string):Promise<Result<{code:800|801|802}|{code:803;profile:import('./platform-auth').PlatformIdentity}>>
+  restoreExternal(platform:'qq'|'kugou'):Promise<Result<import('./platform-auth').PlatformIdentity|null>>
   createQr(): Promise<Result<QrTicket>>
   checkQr(sessionId: string): Promise<Result<QrState>>
   cancelQr(sessionId: string): Promise<Result<null>>
@@ -21,6 +26,8 @@ export interface AuthBridge {
   getPlaylists(): Promise<Result<PlaylistLibrary>>
   getVipInfo(): Promise<Result<VipInfo>>
   getPlaylistThemeCover(id: number): Promise<Result<string>>
+  externalUrl(ref:import('./track-ref').TrackRef, quality?:PlaybackQuality, preview?:boolean):Promise<Result<TrackPlaybackUrl>>
+  externalDaily(platform:'qq'|'kugou'):Promise<Result<PlaylistTrack[]>>
   getDailyRecommendations(limit?: number): Promise<Result<PlaylistTrack[]>>
   getPlaylistTracks(id: number): Promise<Result<PlaylistTrack[]>>
   searchCatalog(query: string, type: SearchCatalogType): Promise<Result<SearchCatalogResult>>
@@ -58,6 +65,8 @@ export interface VipInfo {
 
 export type PlaybackQuality = 'standard' | 'exhigh' | 'lossless'
 export interface PlaylistTrack {
+  recommendation?: boolean
+  ref?:import('./track-ref').TrackRef
   availableSources?: Partial<Record<MusicSource, SongSource>>
   id: number
   name: string
@@ -68,12 +77,17 @@ export interface PlaylistTrack {
 }
 
 export interface TrackPlaybackUrl {
+  trial?: boolean
+  code?: number | string
   quality?: PlaybackQuality
   url: string | null
   message: string
 }
 
 export interface SongLyrics {
+  ttml?: string
+  yrc?: string
+  ytlrc?: string
   lrc: string
   tlyric: string
   instrumental: boolean
