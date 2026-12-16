@@ -19,3 +19,7 @@ test('invalid hosts and non-image replies do not become profile pictures', async
  for(const url of ['','file:///a','https://music.126.net.evil.test/a','https://example.com/a'])assert.equal(await loadNeteaseAvatar(url,async()=>{throw Error('must not fetch')}),'')
  assert.equal(await loadNeteaseAvatar('https://p1.music.126.net/a',async()=>({data:Buffer.from('html'),headers:{'content-type':'text/html'}})),'')
 })
+test('Netease CDN image/jpg is normalized to the standard JPEG media type',async()=>{
+ const value=await loadNeteaseAvatar('https://p1.music.126.net/photo.jpg',async()=>({data:Buffer.from([255,216,255]),headers:{'content-type':'image/jpg; charset=binary'}}))
+ assert.equal(value,'data:image/jpeg;base64,/9j/')
+})

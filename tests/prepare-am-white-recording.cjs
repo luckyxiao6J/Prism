@@ -1,0 +1,20 @@
+const fs=require('node:fs');let s=fs.readFileSync('tests/lyrics-v2-recording.cjs','utf8');
+s=s.replaceAll('electron-lyrics-v2-recording','electron-am-reference-recording').replaceAll('data/lyrics-v2-recording.json','data/am-reference-recording.json').replaceAll('data/lyrics-v2.webm','data/am-reference-white.webm').replaceAll('data/yrc-live-source.json','data/am-song-lyrics.json').replaceAll('安然无恙 · 样式预览','Leave The Door Open · 歌词验证');
+s=s.replace("testPlayer.getState().seekTo(75.1)","testPlayer.getState().seekTo(0)");
+s=s.replace("JSON.parse(fs.readFileSync('data/am-song-lyrics.json','utf8'))", "{...JSON.parse(fs.readFileSync('data/am-song-lyrics.json','utf8')),ttml:fs.readFileSync('data/am-electron-live.ttml','utf8')}");
+const start=s.indexOf(' // First record the exact queue action'),end=s.indexOf(" await win.webContents.debugger.sendCommand('Page.stopScreencast')",start);
+if(start<0||end<0)throw Error('Recording section missing');
+s=s.slice(0,start)+String.raw`
+ await js("document.querySelector('.now-playing-controls .queue-trigger').click()");await delay(700);
+ await delay(1000);fs.writeFileSync('data/am-recording-first-line.png',(await win.webContents.capturePage()).toPNG());
+ await js('testPlayer.getState().seekTo(13.57)');await delay(400);
+ await js("window.focusAudit=[];window.auditRunning=true;requestAnimationFrame(function tick(t){if(!auditRunning)return;const e=document.querySelector('[data-reading-focus=true] .lyric-original'),r=e?.getBoundingClientRect();if(r)focusAudit.push({t,center:r.x+r.width/2,target:innerWidth/2,line:e.closest('.lyric-line').dataset.lyricTime});requestAnimationFrame(tick)})");
+ await js("window.swellAudit={maximum:1,frames:0,heights:{},maxHeightChange:0};requestAnimationFrame(function tick(){if(!auditRunning)return;for(const w of document.querySelectorAll('.lyric-emphasis .lyric-word-motion')){const m=w.style.transform.match(/scale\\(([^)]+)\\)/);if(m)swellAudit.maximum=Math.max(swellAudit.maximum,Number(m[1]))}for(const r of document.querySelectorAll('.lyric-emphasis')){const key=r.dataset.lyricTime,h=r.offsetHeight;if(swellAudit.heights[key]!==undefined)swellAudit.maxHeightChange=Math.max(swellAudit.maxHeightChange,Math.abs(h-swellAudit.heights[key]));swellAudit.heights[key]=h}swellAudit.frames++;requestAnimationFrame(tick)})");
+ await js('testPlayer.getState().setPlaying(true)');await delay(6800);
+ await js('testPlayer.getState().setPlaying(false);testPlayer.getState().seekTo(51.1)');await delay(500);await js('testPlayer.getState().setPlaying(true)');await delay(8200);
+ report.focusAudit=await js('auditRunning=false;focusAudit');report.alignmentError=Math.max(...report.focusAudit.map(f=>f.side==='right'?Math.abs(f.right-f.blockRight+8):Math.abs(f.left-f.blockLeft-8)));report.voices=await js("[...new Set([...document.querySelectorAll('[data-agent]')].map(e=>e.dataset.agent))]");assert(report.alignmentError<3,'vocal alignment drift '+report.alignmentError);
+ report.swell=await js('swellAudit');assert(report.swell.maximum>1.01&&report.swell.maximum<=1.0121,'word lift missing or overshooting '+JSON.stringify(report.swell));assert(report.swell.maxHeightChange===0,'word lift changed paragraph height');
+ await js('testPlayer.getState().setPlaying(false)');const shot=await win.webContents.capturePage();fs.writeFileSync('data/am-reference-white.png',shot.toPNG());
+`+s.slice(end);
+s=s.replace('center:r.x+r.width/2,target:innerWidth/2,line:',"left:r.left,right:r.right,side:e.closest('.lyric-line').dataset.alignment,blockLeft:document.querySelector('.lyrics-track').getBoundingClientRect().left,blockRight:document.querySelector('.lyrics-track').getBoundingClientRect().right,line:");
+fs.writeFileSync('tests/am-reference-recording.cjs',s);

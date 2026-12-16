@@ -1,0 +1,10 @@
+const {app,BrowserWindow}=require('electron'),fs=require('node:fs'),{pathToFileURL}=require('node:url');
+const source='D:/Program Files/JiJiDown/Download/Apple Music歌词已经进化成这样了？ - 1.Apple Music歌词已经进化成这样了？(Av113552845312419,P1).mp4';
+app.whenReady().then(async()=>{
+ const w=new BrowserWindow({show:false,webPreferences:{webSecurity:false,backgroundThrottling:false}});await w.loadURL('data:text/html,<video id="v" muted></video>');
+ const result=await w.webContents.executeJavaScript(`(async()=>{const v=document.querySelector('video');v.src=${JSON.stringify(pathToFileURL(source).href)};await new Promise((r,j)=>{v.onloadedmetadata=r;v.onerror=j});const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;const ctx=c.getContext('2d'),out=[];for(let i=0;i<48;i++){const time=.01+(v.duration-.1)*i/48;v.currentTime=time;await new Promise(r=>v.onseeked=r);ctx.drawImage(v,0,0);out.push({time,image:c.toDataURL('image/png').split(',')[1]})}return{width:v.videoWidth,height:v.videoHeight,duration:v.duration,frames:out}})()`);
+ for(let i=0;i<48;i++)fs.writeFileSync('data/am-original-'+i+'.png',Buffer.from(result.frames[i].image,'base64'));
+ for(let sheet=0;sheet<2;sheet++){
+ const frames=result.frames.slice(sheet*24,sheet*24+24);const image=await w.webContents.executeJavaScript(`(async()=>{const c=document.createElement('canvas');c.width=1920;c.height=1440;const ctx=c.getContext('2d');for(const [i,f]of ${JSON.stringify(frames)}.entries()){const img=new Image();img.src='data:image/png;base64,'+f.image;await img.decode();ctx.drawImage(img,(i%6)*320,Math.floor(i/6)*360,320,320);ctx.fillStyle='black';ctx.fillRect((i%6)*320,Math.floor(i/6)*360+320,320,40);ctx.fillStyle='white';ctx.font='20px sans-serif';ctx.fillText(f.time.toFixed(3)+'s',(i%6)*320+8,Math.floor(i/6)*360+347)}return c.toDataURL('image/png').split(',')[1]})()`);fs.writeFileSync('data/am-original-sheet-'+sheet+'.png',Buffer.from(image,'base64'));
+ }result.frames=result.frames.map(f=>({time:f.time}));fs.writeFileSync('data/am-original-info.json',JSON.stringify(result,null,2));app.exit();
+}).catch(e=>{console.error(e);app.exit(1)});setTimeout(()=>app.exit(1),60000);

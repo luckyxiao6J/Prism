@@ -5,20 +5,26 @@ import { usePlayerStore as store } from '../src/renderer/src/usePlayerStore.ts'
 
 test('scrobble forwards saved cookie, seconds and browser headers; logs business JSON',async()=>{
  const calls=[],logs=[]
- const service=new ScrobbleService({scrobble:async p=>{calls.push(p);return {body:{code:200,token:'secret'}}}},{read:async()=>'MUSIC_U=test-cookie'},(...args)=>logs.push(args))
+ const service=new ScrobbleService({song_detail:async()=>({body:{songs:[{id:123,dt:210000,name:'test'}]}}),scrobble_v1:async p=>{calls.push(p);return {body:{code:200,accepted:true,token:'secret'}}}},{read:async()=>'MUSIC_U=test-cookie'},(...args)=>logs.push(args))
  assert.deepEqual(await service.report({id:123,time:30.9}),{code:200})
- assert.equal(calls[0].cookie,'MUSIC_U=test-cookie');assert.equal(calls[0].time,30);assert.equal(calls[0].id,123)
+ assert.equal(calls[0].sourceid,123);assert.equal(calls[0].source,'song');assert.equal(calls[0].total,210);assert.equal(calls[0].cookie,'MUSIC_U=test-cookie');assert.equal(calls[0].time,30);assert.equal(calls[0].id,123)
  assert.equal(calls[0].headers.Referer,'https://music.163.com/');assert.match(calls[0].ua,/Windows/)
  assert.match(JSON.stringify(logs),/200/);assert.doesNotMatch(JSON.stringify(logs),/secret|test-cookie/)
 })
 test('invalid inputs and missing login never reach API; rejected replies are logged safely',async()=>{
  let calls=0;const logs=[]
- const api={scrobble:async()=>{calls++;throw {body:{code:301,cookie:'secret'},config:{headers:{Cookie:'secret'}}}}}
+ const api={song_detail:async()=>({body:{songs:[{id:1,dt:210000}]}}),scrobble_v1:async()=>{calls++;throw {body:{code:301,cookie:'secret'},config:{headers:{Cookie:'secret'}}}}}
  const service=new ScrobbleService(api,{read:async()=>'cookie'},(...x)=>logs.push(x))
  for(const input of [null,{id:0,time:30},{id:1,time:29},{id:1,time:NaN},{id:1,time:Infinity}])await assert.rejects(service.report(input))
  await assert.rejects(new ScrobbleService(api,{read:async()=>null}).report({id:1,time:30}));assert.equal(calls,0)
  await assert.rejects(service.report({id:1,time:30}));assert.equal(calls,1)
  assert.match(JSON.stringify(logs),/301/);assert.doesNotMatch(JSON.stringify(logs),/secret/)
+})
+
+test('HTTP/business 200 without NCBL file acknowledgements is not accepted',async()=>{
+ const service=new ScrobbleService({song_detail:async()=>({body:{songs:[{id:1,dt:210000}]}}),
+  scrobble_v1:async()=>({status:200,body:{code:200,msg:'PLV upload failed'}})}, {read:async()=>'MUSIC_U=fixture'},()=>{})
+ await assert.rejects(service.report({id:1,time:35}))
 })
 test('threshold locks before IPC and only resets at playback boundaries; late completion cannot lock a new song',async()=>{
  const calls=[];let complete
